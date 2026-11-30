@@ -45,26 +45,16 @@ function countRouteFiles(dir) {
   }, 0);
 }
 
-const NODE_MODULES_PATTERN = /[\\/]node_modules[\\/]/;
 const FRAMEWORK_PATTERN = /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/;
-const LIB_MIN_SIZE = 160_000;
-
-function getPackageName(modulePath) {
-  return modulePath
-    .match(/[\\/]node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)/)?.[1]
-    .replace(/[\\/]/, '-');
-}
 
 // 청크 분리 기준(프로덕션 전용)
 // - framework: React 등 모든 페이지가 쓰고 거의 바뀌지 않는 코드. 앱 코드가 바뀌어도 캐시가 유지됩니다.
-// - lib: async 청크(import()로 받는 청크, 라우트 청크) 안에서 원본이 160KB가 넘는 외부 라이브러리 모듈.
-//   패키지별로 떼어 페이지 코드가 바뀌어도 캐시가 유지됩니다. 지금 대상은 import('posthog-js') 하나입니다.
-//   모든 페이지가 HTML의 <script>로 받는 main에는 적용하지 않습니다. 첫 방문이 대부분이라 파일을 나눠 요청을 늘리는 것보다
-//   한 파일로 받는 편이 빠르고, 크기를 tree shaking 전 원본으로 재서 원본 450KB·결과물 1KB인 @sentry/conventions도 떨어져 나오기 때문입니다.
-//   라우트 청크는 그 페이지 HTML에서 preload되므로, 페이지 전용으로 큰 라이브러리를 쓰면 그 페이지 첫 화면 요청이 하나 늘어납니다.
 // - commons: 모든 페이지 청크가 쓰는 모듈.
 // - shared: 2개 이상 페이지 청크가 쓰는 모듈. 쓰는 페이지 조합마다 청크가 따로 생겨 필요한 페이지끼리만 받습니다.
 // - page: 그 외 페이지 전용 코드는 라우트 청크(autoCodeSplitting)에 남습니다.
+// 외부 라이브러리를 패키지별로 떼는 그룹(Next.js의 lib 등)은 두지 않습니다. 따로 떼면 재방문자는 배포 뒤에도 그 파일을
+// 캐시에서 쓰지만, 첫 방문자는 요청이 늘고 압축 효율이 떨어집니다. 사용자 대부분이 첫 방문이라 쓰는 쪽 청크에 함께 둡니다.
+// 크기가 커서 첫 화면에 필요 없는 라이브러리(posthog-js)는 import()로 불러와 따로 받습니다.
 // dev는 csr 셸이 main.js 하나만 불러오므로(ssg/generate.ts --csr-shell) entry를 쪼개지 않습니다.
 const splitChunks = {
   chunks: 'all',
@@ -78,15 +68,6 @@ const splitChunks = {
       test: FRAMEWORK_PATTERN,
       priority: 40,
       enforce: true,
-    },
-    lib: {
-      chunks: 'async',
-      test: (module) =>
-        module.size() > LIB_MIN_SIZE && NODE_MODULES_PATTERN.test(module.nameForCondition() ?? ''),
-      name: (module) => `lib-${getPackageName(module.nameForCondition() ?? '') ?? 'unknown'}`,
-      priority: 30,
-      minChunks: 1,
-      reuseExistingChunk: true,
     },
     commons: {
       name: 'commons',
