@@ -1,9 +1,9 @@
 package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 
-import com.shoutoutz.api.resourcesearch.application.ResourceTopicQueryRepository;
-import com.shoutoutz.api.resourcesearch.application.dto.CatalogTopic;
-import com.shoutoutz.api.resourcesearch.application.dto.PopularTopic;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicQueryRepository;
+import com.shoutoutz.api.resourcesearch.application.topic.CatalogTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.PopularTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTopicSide;
 import com.shoutoutz.api.resourcesearch.infrastructure.pgvector.JdbcResourceSearchRepository;
 import java.sql.ResultSet;

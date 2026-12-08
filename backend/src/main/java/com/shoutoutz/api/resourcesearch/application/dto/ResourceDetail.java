@@ -1,5 +1,6 @@
 package com.shoutoutz.api.resourcesearch.application.dto;
 
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
 import java.util.List;
 
 public record ResourceDetail(

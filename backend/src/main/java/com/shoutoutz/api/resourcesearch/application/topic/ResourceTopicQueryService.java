@@ -1,10 +1,9 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.topic;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.shoutoutz.api.resourcereport.application.ResourceReportStatusChanged;
 import com.shoutoutz.api.resourcereport.domain.ResourceReportKind;
-import com.shoutoutz.api.resourcesearch.application.dto.CatalogTopic;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTopicSide;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceTopicPopularRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularTopicResponse;

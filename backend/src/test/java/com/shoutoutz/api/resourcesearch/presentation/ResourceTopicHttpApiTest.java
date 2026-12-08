@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.epages.restdocs.apispec.ResourceSnippetParameters;
 import com.epages.restdocs.apispec.Schema;
 import com.epages.restdocs.apispec.SimpleType;
-import com.shoutoutz.api.resourcesearch.application.ResourceTopicQueryService;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicQueryService;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTopicSide;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceTopicPopularRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularTopicResponse;

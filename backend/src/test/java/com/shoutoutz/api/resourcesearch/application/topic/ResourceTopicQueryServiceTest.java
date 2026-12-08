@@ -1,13 +1,11 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.topic;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import com.shoutoutz.api.resourcesearch.application.dto.CatalogTopic;
-import com.shoutoutz.api.resourcesearch.application.dto.PopularTopic;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTopicSide;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceTopicPopularRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularTopicResponse;

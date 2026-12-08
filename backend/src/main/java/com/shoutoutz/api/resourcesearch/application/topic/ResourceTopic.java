@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application.dto;
+package com.shoutoutz.api.resourcesearch.application.topic;
 
 public record ResourceTopic(String topicId, String name) {
 }

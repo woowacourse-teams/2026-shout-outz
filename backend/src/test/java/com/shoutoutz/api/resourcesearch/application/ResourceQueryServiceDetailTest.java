@@ -10,7 +10,7 @@ import com.shoutoutz.api.resourcesearch.application.dto.ResourceCardImages;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceDetail;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceExperience;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceLinkPreview;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceCardResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceDetailResponse;
