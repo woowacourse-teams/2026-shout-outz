@@ -9,6 +9,7 @@ import com.shoutoutz.api.resourcesearch.application.dto.ResourceDetail;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceExperience;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceLinkPreview;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.infrastructure.pgvector.JdbcResourceSearchRepository;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;

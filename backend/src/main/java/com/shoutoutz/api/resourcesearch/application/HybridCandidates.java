@@ -2,8 +2,8 @@ package com.shoutoutz.api.resourcesearch.application;
 
 import com.shoutoutz.api.resourcesearch.application.dto.HybridRanking;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCandidate;
-import com.shoutoutz.api.resourcesearch.application.dto.SearchCandidates;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchCandidate;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.SearchCandidates;
 import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
 import java.util.ArrayList;
 import java.util.HashMap;

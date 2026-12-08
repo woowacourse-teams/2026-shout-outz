@@ -9,9 +9,10 @@ import static org.mockito.Mockito.when;
 
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
-import com.shoutoutz.api.resourcesearch.application.dto.MatchedChunk;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCandidate;
-import com.shoutoutz.api.resourcesearch.application.dto.SearchCandidates;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchCandidate;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchRepository;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.SearchCandidates;
 import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import java.util.List;

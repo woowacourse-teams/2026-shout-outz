@@ -1,10 +1,10 @@
-package com.shoutoutz.api.resourcesearch.infrastructure;
+package com.shoutoutz.api.resourcesearch.infrastructure.pgvector;
 
 import static com.shoutoutz.api.resourcesearch.support.ResourceSearchFixture.vector;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.shoutoutz.api.resourcesearch.application.ResourceSearchRepository;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCandidate;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchRepository;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchCandidate;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import com.shoutoutz.api.resourcesearch.support.ResourceSearchFixture;
 import java.util.ArrayList;

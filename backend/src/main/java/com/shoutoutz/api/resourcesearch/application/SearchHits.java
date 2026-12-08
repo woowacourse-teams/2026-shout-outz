@@ -1,7 +1,7 @@
 package com.shoutoutz.api.resourcesearch.application;
 
-import com.shoutoutz.api.resourcesearch.application.dto.MatchedChunk;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCandidate;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchCandidate;
 import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
 import java.util.ArrayList;
 import java.util.Comparator;

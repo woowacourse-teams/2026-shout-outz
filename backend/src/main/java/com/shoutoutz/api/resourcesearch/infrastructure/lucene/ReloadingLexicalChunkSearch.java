@@ -2,7 +2,7 @@ package com.shoutoutz.api.resourcesearch.infrastructure.lucene;
 
 import com.shoutoutz.api.common.embedding.EmbeddingClient;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
-import com.shoutoutz.api.resourcesearch.application.ResourceSearchRepository;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchRepository;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
 import com.shoutoutz.api.resourcesearch.application.dto.RankedResource;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;

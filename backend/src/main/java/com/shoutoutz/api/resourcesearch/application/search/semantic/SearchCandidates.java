@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application.dto;
+package com.shoutoutz.api.resourcesearch.application.search.semantic;
 
 import java.util.List;
 

@@ -17,7 +17,7 @@ import com.shoutoutz.api.jobposting.application.JobRequirementMatchingWorker;
 import com.shoutoutz.api.jobposting.application.RequirementJudge;
 import com.shoutoutz.api.jobposting.application.RequirementResourceSearcher;
 import com.shoutoutz.api.resourcesearch.application.ResourceSearchService;
-import com.shoutoutz.api.resourcesearch.infrastructure.ResourceSearchProperties;
+import com.shoutoutz.api.resourcesearch.infrastructure.pgvector.ResourceSearchProperties;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;

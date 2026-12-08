@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application.dto;
+package com.shoutoutz.api.resourcesearch.application.search.semantic;
 
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 

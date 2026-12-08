@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.infrastructure;
+package com.shoutoutz.api.resourcesearch.infrastructure.pgvector;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

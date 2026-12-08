@@ -9,7 +9,7 @@ import com.shoutoutz.api.jobposting.application.dto.ResourceCandidate;
 import com.shoutoutz.api.jobposting.domain.JobRole;
 import com.shoutoutz.api.jobposting.domain.MatchingFailure;
 import com.shoutoutz.api.resourcesearch.application.ResourceSearchService;
-import com.shoutoutz.api.resourcesearch.application.dto.MatchedChunk;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk;
 import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.infrastructure;
+package com.shoutoutz.api.resourcesearch.infrastructure.pgvector;
 
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;

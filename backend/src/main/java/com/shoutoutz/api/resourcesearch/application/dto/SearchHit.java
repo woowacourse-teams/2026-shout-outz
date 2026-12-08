@@ -1,5 +1,6 @@
 package com.shoutoutz.api.resourcesearch.application.dto;
 
+import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import java.util.List;
 

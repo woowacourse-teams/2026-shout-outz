@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.infrastructure;
+package com.shoutoutz.api.resourcesearch.infrastructure.pgvector;
 
 import static com.shoutoutz.api.resourcesearch.support.ResourceSearchFixture.MODEL;
 import static com.shoutoutz.api.resourcesearch.support.ResourceSearchFixture.vector;
@@ -6,8 +6,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.shoutoutz.api.common.exception.custom.ServiceUnavailableException;
-import com.shoutoutz.api.resourcesearch.application.ResourceSearchRepository;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCandidate;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchRepository;
+import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchCandidate;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import java.sql.Connection;
 import java.sql.SQLException;
