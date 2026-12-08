@@ -1,6 +1,5 @@
 package com.shoutoutz.api.resourcesearch.application.search.semantic;
 
-import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunk;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import java.util.List;
 
@@ -16,6 +15,4 @@ public interface ResourceSearchRepository {
             int candidateLimit,
             List<Long> lexicalChunkIds
     );
-
-    List<LexicalChunk> findLexicalChunks(String modelId);
 }

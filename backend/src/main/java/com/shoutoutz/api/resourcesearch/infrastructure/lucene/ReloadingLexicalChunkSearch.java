@@ -1,8 +1,8 @@
 package com.shoutoutz.api.resourcesearch.infrastructure.lucene;
 
 import com.shoutoutz.api.common.embedding.EmbeddingClient;
+import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkRepository;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
-import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchRepository;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
 import com.shoutoutz.api.resourcesearch.application.dto.RankedResource;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ReloadingLexicalChunkSearch implements LexicalChunkSearch {
 
-    private final ResourceSearchRepository resourceSearchRepository;
+    private final LexicalChunkRepository lexicalChunkRepository;
     private final EmbeddingClient embeddingClient;
 
     private volatile LuceneChunkIndex index;
@@ -63,6 +63,6 @@ public class ReloadingLexicalChunkSearch implements LexicalChunkSearch {
     }
 
     private LuceneChunkIndex build() {
-        return LuceneChunkIndex.of(resourceSearchRepository.findLexicalChunks(embeddingClient.modelId()));
+        return LuceneChunkIndex.of(lexicalChunkRepository.findLexicalChunks(embeddingClient.modelId()));
     }
 }
