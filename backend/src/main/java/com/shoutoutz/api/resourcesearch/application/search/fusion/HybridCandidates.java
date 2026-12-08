@@ -1,6 +1,5 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.search.fusion;
 
-import com.shoutoutz.api.resourcesearch.application.dto.HybridRanking;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchCandidate;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.SearchCandidates;

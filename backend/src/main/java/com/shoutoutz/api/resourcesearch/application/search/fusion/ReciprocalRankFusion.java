@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.search.fusion;
 
 import java.util.Comparator;
 import java.util.HashSet;

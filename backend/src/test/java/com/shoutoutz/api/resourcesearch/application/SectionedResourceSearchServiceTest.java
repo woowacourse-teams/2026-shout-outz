@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import com.shoutoutz.api.common.embedding.EmbeddingClient;
 import com.shoutoutz.api.common.embedding.EmbeddingException;
 import com.shoutoutz.api.common.exception.custom.ServiceUnavailableException;
+import com.shoutoutz.api.resourcesearch.application.search.fusion.SearchHits;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk;

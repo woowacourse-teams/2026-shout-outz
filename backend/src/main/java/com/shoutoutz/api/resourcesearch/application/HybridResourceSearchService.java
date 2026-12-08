@@ -1,7 +1,8 @@
 package com.shoutoutz.api.resourcesearch.application;
 
 import com.shoutoutz.api.common.embedding.EmbeddingClient;
-import com.shoutoutz.api.resourcesearch.application.dto.HybridRanking;
+import com.shoutoutz.api.resourcesearch.application.search.fusion.HybridCandidates;
+import com.shoutoutz.api.resourcesearch.application.search.fusion.HybridRanking;
 import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import java.util.List;

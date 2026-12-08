@@ -1,5 +1,6 @@
 package com.shoutoutz.api.resourcesearch.application;
 
+import com.shoutoutz.api.resourcesearch.application.search.fusion.HybridCandidates;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchRepository;

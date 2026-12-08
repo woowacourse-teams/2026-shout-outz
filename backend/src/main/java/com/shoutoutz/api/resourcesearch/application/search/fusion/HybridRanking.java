@@ -1,5 +1,6 @@
-package com.shoutoutz.api.resourcesearch.application.dto;
+package com.shoutoutz.api.resourcesearch.application.search.fusion;
 
+import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
 import java.util.List;
 
 /**

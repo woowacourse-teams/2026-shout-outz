@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.search.fusion;
 
 import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchCandidate;
@@ -9,12 +9,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-final class SearchHits {
+public final class SearchHits {
 
     private SearchHits() {
     }
 
-    static List<SearchHit> rank(List<ResourceSearchCandidate> candidates) {
+    public static List<SearchHit> rank(List<ResourceSearchCandidate> candidates) {
         Map<Long, List<ResourceSearchCandidate>> documents = new LinkedHashMap<>();
         for (ResourceSearchCandidate candidate : candidates) {
             documents.computeIfAbsent(candidate.documentId(), ignored -> new ArrayList<>()).add(candidate);
