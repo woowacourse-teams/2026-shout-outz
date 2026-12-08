@@ -23,8 +23,8 @@ public class SearchKeywordEmbeddingPreloader {
     @EventListener(ApplicationReadyEvent.class)
     public void preload() {
         try {
-            embeddingClient.embedAll(ResourceQueryService.SUGGESTED_KEYWORDS);
-            log.info("검색어 칩 임베딩을 미리 담았습니다. count={}", ResourceQueryService.SUGGESTED_KEYWORDS.size());
+            embeddingClient.embedAll(SearchKeywordService.SUGGESTED_KEYWORDS);
+            log.info("검색어 칩 임베딩을 미리 담았습니다. count={}", SearchKeywordService.SUGGESTED_KEYWORDS.size());
         } catch (RuntimeException e) {
             log.warn("검색어 칩 임베딩을 미리 담지 못했습니다. 처음 검색될 때 임베딩합니다.", e);
         }

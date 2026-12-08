@@ -19,8 +19,8 @@ class SearchKeywordEmbeddingPreloaderTest {
 
         new SearchKeywordEmbeddingPreloader(embeddingClient).preload();
 
-        assertThat(embeddingClient.batches).containsExactly(ResourceQueryService.SUGGESTED_KEYWORDS);
-        assertThat(ResourceQueryService.SUGGESTED_KEYWORDS).hasSize(8);
+        assertThat(embeddingClient.batches).containsExactly(SearchKeywordService.SUGGESTED_KEYWORDS);
+        assertThat(SearchKeywordService.SUGGESTED_KEYWORDS).hasSize(8);
     }
 
     @Test

@@ -40,13 +40,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ResourceQueryService {
 
-    /**
-     * 검색창 아래 칩. 프론트 ExploreHero 의 suggestions 와 같은 목록이며, 서버가 뜰 때 임베딩을 미리 캐시에 담는다.
-     */
-    public static final List<String> SUGGESTED_KEYWORDS = List.of(
-            "LLM", "동시성", "부하 테스트", "무중단 배포", "쿼리 최적화", "모니터링", "웹 성능", "인증/인가");
-
-    private static final List<PopularKeywordResponse> POPULAR_KEYWORDS = SUGGESTED_KEYWORDS.stream()
+    private static final List<PopularKeywordResponse> POPULAR_KEYWORDS = SearchKeywordService.SUGGESTED_KEYWORDS.stream()
             .map(PopularKeywordResponse::new)
             .toList();
 
