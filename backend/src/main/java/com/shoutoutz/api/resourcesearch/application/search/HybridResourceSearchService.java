@@ -18,7 +18,7 @@ public class HybridResourceSearchService implements ResourceSearchService {
     private static final int MAX_CANDIDATES = 400;
 
     private final EmbeddingClient embeddingClient;
-    private final HybridResourceRanker hybridResourceRanker;
+    private final HybridCandidateCollector hybridCandidateCollector;
 
     /**
      * 한 문서의 조각이 여러 개 걸리면 조각 수보다 문서 수가 적다. 그래서 문서 limit 건이 찰 때까지 보는 범위를 두 배씩 넓힌다.
@@ -31,7 +31,7 @@ public class HybridResourceSearchService implements ResourceSearchService {
         float[] queryVector = embeddingClient.embed(query);
         String modelId = embeddingClient.modelId();
         long embeddingNanos = System.nanoTime() - startedAt;
-        HybridCandidates candidates = hybridResourceRanker.collect(query, queryVector, modelId, track, MAX_CANDIDATES);
+        HybridCandidates candidates = hybridCandidateCollector.collect(query, queryVector, modelId, track, MAX_CANDIDATES);
         long collectNanos = System.nanoTime() - startedAt - embeddingNanos;
         int candidateLimit = Math.min(MAX_CANDIDATES, Math.max(INITIAL_CANDIDATES, limit));
 

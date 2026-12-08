@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-public class HybridResourceRanker {
+public class HybridCandidateCollector {
 
     private final ResourceSearchRepository resourceSearchRepository;
     private final LexicalChunkSearch lexicalChunkSearch;

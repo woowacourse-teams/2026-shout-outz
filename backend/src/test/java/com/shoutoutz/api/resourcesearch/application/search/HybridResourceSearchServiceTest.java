@@ -58,7 +58,7 @@ class HybridResourceSearchServiceTest {
         vector = new float[1024];
         vector[0] = 1;
         resourceSearchService = new HybridResourceSearchService(
-                embeddingClient, new HybridResourceRanker(resourceSearchRepository, lexicalChunkSearch)
+                embeddingClient, new HybridCandidateCollector(resourceSearchRepository, lexicalChunkSearch)
         );
     }
 

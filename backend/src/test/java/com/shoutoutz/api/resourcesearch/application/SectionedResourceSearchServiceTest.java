@@ -14,7 +14,7 @@ import static org.mockito.Mockito.when;
 import com.shoutoutz.api.common.embedding.EmbeddingClient;
 import com.shoutoutz.api.common.embedding.EmbeddingException;
 import com.shoutoutz.api.common.exception.custom.ServiceUnavailableException;
-import com.shoutoutz.api.resourcesearch.application.search.HybridResourceRanker;
+import com.shoutoutz.api.resourcesearch.application.search.HybridCandidateCollector;
 import com.shoutoutz.api.resourcesearch.application.search.fusion.SearchHits;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
@@ -79,7 +79,7 @@ class SectionedResourceSearchServiceTest {
         nextChunkId = 1;
         lexicalOnly = new ArrayList<>();
         service = new SectionedResourceSearchService(
-                embeddingClient, new HybridResourceRanker(resourceSearchRepository, lexicalChunkSearch), lexicalChunkSearch
+                embeddingClient, new HybridCandidateCollector(resourceSearchRepository, lexicalChunkSearch), lexicalChunkSearch
         );
     }
 

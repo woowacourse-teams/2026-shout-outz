@@ -26,7 +26,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataAccessResourceFailureException;
 
 @ExtendWith(MockitoExtension.class)
-class HybridResourceRankerTest {
+class HybridCandidateCollectorTest {
 
     private static final String MODEL = "model@1024";
     private static final String QUERY = "분산 락";
@@ -38,7 +38,7 @@ class HybridResourceRankerTest {
     private LexicalChunkSearch lexicalChunkSearch;
 
     @InjectMocks
-    private HybridResourceRanker ranker;
+    private HybridCandidateCollector collector;
 
     private final float[] vector = new float[1024];
 
@@ -49,7 +49,7 @@ class HybridResourceRankerTest {
         when(resourceSearchRepository.findCandidates(vector, MODEL, ResourceTrack.BE, 400, List.of(31L, 11L)))
                 .thenReturn(new SearchCandidates(List.of(candidate(1, 11, 0.9)), List.of(candidate(3, 31, 0.3))));
 
-        HybridCandidates candidates = ranker.collect(QUERY, vector, MODEL, ResourceTrack.BE, 400);
+        HybridCandidates candidates = collector.collect(QUERY, vector, MODEL, ResourceTrack.BE, 400);
 
         InOrder order = inOrder(lexicalChunkSearch, resourceSearchRepository);
         order.verify(lexicalChunkSearch).search(QUERY, ResourceTrack.BE, 400);
@@ -65,7 +65,7 @@ class HybridResourceRankerTest {
         when(lexicalChunkSearch.search(any(), any(), anyInt())).thenReturn(List.of());
         when(resourceSearchRepository.findCandidates(any(), any(), any(), anyInt(), any())).thenThrow(failure);
 
-        assertThatThrownBy(() -> ranker.collect(QUERY, vector, MODEL, null, 400)).isSameAs(failure);
+        assertThatThrownBy(() -> collector.collect(QUERY, vector, MODEL, null, 400)).isSameAs(failure);
     }
 
     private static LexicalMatch match(long chunkId) {

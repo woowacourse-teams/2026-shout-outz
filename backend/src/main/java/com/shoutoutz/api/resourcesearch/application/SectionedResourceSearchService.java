@@ -4,7 +4,7 @@ import com.shoutoutz.api.common.embedding.EmbeddingClient;
 import com.shoutoutz.api.common.embedding.EmbeddingException;
 import com.shoutoutz.api.common.exception.code.ErrorCode;
 import com.shoutoutz.api.common.exception.custom.ServiceUnavailableException;
-import com.shoutoutz.api.resourcesearch.application.search.HybridResourceRanker;
+import com.shoutoutz.api.resourcesearch.application.search.HybridCandidateCollector;
 import com.shoutoutz.api.resourcesearch.application.search.fusion.HybridCandidates;
 import com.shoutoutz.api.resourcesearch.application.search.fusion.HybridRanking;
 import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
@@ -34,7 +34,7 @@ public class SectionedResourceSearchService {
     );
 
     private final EmbeddingClient embeddingClient;
-    private final HybridResourceRanker hybridResourceRanker;
+    private final HybridCandidateCollector hybridCandidateCollector;
     private final LexicalChunkSearch lexicalChunkSearch;
 
     /**
@@ -65,7 +65,7 @@ public class SectionedResourceSearchService {
     private SectionedSearchHits searchHybrid(String query, ResourceTrack track) {
         float[] queryVector = embeddingClient.embed(query);
         String modelId = embeddingClient.modelId();
-        HybridCandidates candidates = hybridResourceRanker.collect(query, queryVector, modelId, track, MAX_CANDIDATES);
+        HybridCandidates candidates = hybridCandidateCollector.collect(query, queryVector, modelId, track, MAX_CANDIDATES);
 
         int candidateLimit = INITIAL_CANDIDATES;
         while (true) {
