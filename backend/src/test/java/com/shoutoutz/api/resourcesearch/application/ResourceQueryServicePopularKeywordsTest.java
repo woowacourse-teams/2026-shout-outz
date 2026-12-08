@@ -3,6 +3,7 @@ package com.shoutoutz.api.resourcesearch.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularKeywordResponse;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

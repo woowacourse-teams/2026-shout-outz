@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.keyword;
 
 import com.shoutoutz.api.common.embedding.EmbeddingClient;
 import lombok.RequiredArgsConstructor;

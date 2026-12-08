@@ -7,6 +7,7 @@ import com.shoutoutz.api.resourcesearch.application.dto.ProjectResourceSlice;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceCard;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceCardImages;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCursor;
+import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
 import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
 import com.shoutoutz.api.resourcesearch.application.dto.SectionedSearchHits;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;

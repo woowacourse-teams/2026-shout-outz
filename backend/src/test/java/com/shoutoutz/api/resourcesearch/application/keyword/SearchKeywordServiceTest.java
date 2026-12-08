@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.keyword;
 
 import static org.mockito.Mockito.verify;
 

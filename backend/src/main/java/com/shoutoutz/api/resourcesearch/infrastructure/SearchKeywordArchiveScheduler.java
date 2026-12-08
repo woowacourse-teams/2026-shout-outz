@@ -1,6 +1,6 @@
 package com.shoutoutz.api.resourcesearch.infrastructure;
 
-import com.shoutoutz.api.resourcesearch.application.SearchKeywordService;
+import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;

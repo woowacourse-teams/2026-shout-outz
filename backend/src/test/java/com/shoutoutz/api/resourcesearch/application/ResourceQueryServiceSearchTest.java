@@ -7,6 +7,7 @@ import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk;
 import com.shoutoutz.api.resourcesearch.application.dto.MatchedProject;
 import com.shoutoutz.api.resourcesearch.application.dto.ProjectResourceCursor;
