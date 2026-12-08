@@ -3,7 +3,7 @@ package com.shoutoutz.api.resourcesearch.application.search.fusion;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchCandidate;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.SearchCandidates;
-import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
+import com.shoutoutz.api.resourcesearch.application.search.SearchHit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

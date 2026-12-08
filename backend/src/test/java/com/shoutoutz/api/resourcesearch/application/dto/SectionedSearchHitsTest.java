@@ -2,6 +2,8 @@ package com.shoutoutz.api.resourcesearch.application.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
+import com.shoutoutz.api.resourcesearch.application.search.SearchHit;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;

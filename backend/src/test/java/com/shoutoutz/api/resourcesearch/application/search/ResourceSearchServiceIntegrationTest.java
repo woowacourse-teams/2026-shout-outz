@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.search;
 
 import static com.shoutoutz.api.resourcesearch.support.ResourceSearchFixture.MODEL;
 import static com.shoutoutz.api.resourcesearch.support.ResourceSearchFixture.vector;
@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 
 import com.shoutoutz.api.common.embedding.EmbeddingClient;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk;
-import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchRepository;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import com.shoutoutz.api.resourcesearch.support.ResourceSearchFixture;

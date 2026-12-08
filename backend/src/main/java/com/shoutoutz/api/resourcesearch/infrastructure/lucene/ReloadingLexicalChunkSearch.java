@@ -4,7 +4,7 @@ import com.shoutoutz.api.common.embedding.EmbeddingClient;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkRepository;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
-import com.shoutoutz.api.resourcesearch.application.dto.RankedResource;
+import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import jakarta.annotation.PostConstruct;
 import java.util.List;

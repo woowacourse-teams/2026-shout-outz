@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import com.shoutoutz.api.common.embedding.EmbeddingClient;
 import com.shoutoutz.api.common.embedding.EmbeddingException;
 import com.shoutoutz.api.common.exception.custom.ServiceUnavailableException;
+import com.shoutoutz.api.resourcesearch.application.search.HybridResourceRanker;
 import com.shoutoutz.api.resourcesearch.application.search.fusion.SearchHits;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
@@ -21,7 +22,7 @@ import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk
 import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchCandidate;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchRepository;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.SearchCandidates;
-import com.shoutoutz.api.resourcesearch.application.dto.RankedResource;
+import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
 import com.shoutoutz.api.resourcesearch.application.dto.SectionedSearchHits;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;

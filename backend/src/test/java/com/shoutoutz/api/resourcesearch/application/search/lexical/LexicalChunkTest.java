@@ -3,7 +3,7 @@ package com.shoutoutz.api.resourcesearch.application.search.lexical;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.shoutoutz.api.resourcesearch.application.dto.RankedResource;
+import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

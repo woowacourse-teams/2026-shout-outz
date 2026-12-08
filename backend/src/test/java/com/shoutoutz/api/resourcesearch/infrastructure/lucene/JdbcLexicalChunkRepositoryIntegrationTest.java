@@ -4,7 +4,7 @@ import static com.shoutoutz.api.resourcesearch.support.ResourceSearchFixture.MOD
 import static com.shoutoutz.api.resourcesearch.support.ResourceSearchFixture.vector;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.shoutoutz.api.resourcesearch.application.dto.RankedResource;
+import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunk;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkRepository;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;

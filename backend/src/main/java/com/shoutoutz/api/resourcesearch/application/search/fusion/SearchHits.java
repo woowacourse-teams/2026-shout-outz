@@ -2,7 +2,7 @@ package com.shoutoutz.api.resourcesearch.application.search.fusion;
 
 import com.shoutoutz.api.resourcesearch.application.search.semantic.MatchedChunk;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchCandidate;
-import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
+import com.shoutoutz.api.resourcesearch.application.search.SearchHit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;

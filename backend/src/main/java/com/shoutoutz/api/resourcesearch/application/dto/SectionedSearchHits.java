@@ -1,5 +1,7 @@
 package com.shoutoutz.api.resourcesearch.application.dto;
 
+import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
+import com.shoutoutz.api.resourcesearch.application.search.SearchHit;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;
 import java.util.Arrays;
 import java.util.EnumMap;

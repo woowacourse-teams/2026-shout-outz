@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.search;
 
 import com.shoutoutz.api.resourcesearch.application.search.fusion.HybridCandidates;
 import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
