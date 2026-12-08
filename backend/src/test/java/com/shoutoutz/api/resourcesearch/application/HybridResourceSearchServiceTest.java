@@ -12,7 +12,8 @@ import static org.mockito.Mockito.when;
 
 import com.shoutoutz.api.common.embedding.EmbeddingClient;
 import com.shoutoutz.api.common.embedding.EmbeddingException;
-import com.shoutoutz.api.resourcesearch.application.dto.LexicalMatch;
+import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
+import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalMatch;
 import com.shoutoutz.api.resourcesearch.application.dto.MatchedChunk;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCandidate;
 import com.shoutoutz.api.resourcesearch.application.dto.SearchCandidates;

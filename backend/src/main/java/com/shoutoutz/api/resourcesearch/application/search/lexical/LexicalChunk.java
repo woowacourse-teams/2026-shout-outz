@@ -1,5 +1,6 @@
-package com.shoutoutz.api.resourcesearch.application.dto;
+package com.shoutoutz.api.resourcesearch.application.search.lexical;
 
+import com.shoutoutz.api.resourcesearch.application.dto.RankedResource;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 
 /**

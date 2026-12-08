@@ -1,6 +1,6 @@
 package com.shoutoutz.api.resourcesearch.application;
 
-import com.shoutoutz.api.resourcesearch.application.dto.LexicalChunk;
+import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunk;
 import com.shoutoutz.api.resourcesearch.application.dto.SearchCandidates;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import java.util.List;

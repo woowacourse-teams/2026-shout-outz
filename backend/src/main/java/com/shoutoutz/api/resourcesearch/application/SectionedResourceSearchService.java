@@ -10,6 +10,7 @@ import com.shoutoutz.api.resourcesearch.application.dto.SectionedSearchHits;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
+import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunkSearch;
 import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;

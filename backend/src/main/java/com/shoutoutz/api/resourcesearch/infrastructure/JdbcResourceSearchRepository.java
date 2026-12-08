@@ -2,7 +2,7 @@ package com.shoutoutz.api.resourcesearch.infrastructure;
 
 import com.shoutoutz.api.common.exception.custom.ServiceUnavailableException;
 import com.shoutoutz.api.resourcesearch.application.ResourceSearchRepository;
-import com.shoutoutz.api.resourcesearch.application.dto.LexicalChunk;
+import com.shoutoutz.api.resourcesearch.application.search.lexical.LexicalChunk;
 import com.shoutoutz.api.resourcesearch.application.dto.MatchedChunk;
 import com.shoutoutz.api.resourcesearch.application.dto.RankedResource;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCandidate;
