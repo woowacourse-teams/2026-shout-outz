@@ -1,7 +1,7 @@
-package com.shoutoutz.api.resourcesearch.infrastructure;
+package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 
-import static com.shoutoutz.api.resourcesearch.infrastructure.ResourceCardQueryRepositoryImpl.CARD_COLUMNS;
-import static com.shoutoutz.api.resourcesearch.infrastructure.ResourceCardQueryRepositoryImpl.VISIBLE_PROJECT_JOIN;
+import static com.shoutoutz.api.resourcesearch.infrastructure.jdbc.ResourceCardQueryRepositoryImpl.CARD_COLUMNS;
+import static com.shoutoutz.api.resourcesearch.infrastructure.jdbc.ResourceCardQueryRepositoryImpl.VISIBLE_PROJECT_JOIN;
 
 import com.shoutoutz.api.resourcesearch.application.ResourceDetailQueryRepository;
 import com.shoutoutz.api.resourcesearch.application.dto.ResourceCard;

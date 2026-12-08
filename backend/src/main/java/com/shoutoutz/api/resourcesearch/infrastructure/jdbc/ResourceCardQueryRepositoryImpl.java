@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.infrastructure;
+package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 
 import com.shoutoutz.api.resourcesearch.application.ResourceCardQueryRepository;
 import com.shoutoutz.api.resourcesearch.application.dto.ProjectResourceCursor;

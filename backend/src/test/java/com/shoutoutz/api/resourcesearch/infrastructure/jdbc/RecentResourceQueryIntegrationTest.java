@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.infrastructure;
+package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
