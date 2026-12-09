@@ -81,8 +81,8 @@ import com.shoutoutz.api.project.presentation.dto.response.ProjectUpdateResponse
 import com.shoutoutz.api.projectresource.application.ProjectResourceLinkRepository;
 import com.shoutoutz.api.projectresource.application.ProjectResourceQueryRepository;
 import com.shoutoutz.api.projectresource.domain.ResourceTopic;
-import com.shoutoutz.api.resourcesearch.application.ResourceSearchService;
-import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
+import com.shoutoutz.api.resourcesearch.application.search.ResourceSearchService;
+import com.shoutoutz.api.resourcesearch.application.search.SearchHit;
 import com.shoutoutz.api.techtag.domain.TechTagRepository;
 import com.shoutoutz.api.user.domain.account.User;
 import com.shoutoutz.api.user.domain.account.UserRepository;

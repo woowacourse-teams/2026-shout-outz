@@ -3,7 +3,7 @@ package com.shoutoutz.api.project.presentation.dto.response;
 import com.shoutoutz.api.project.domain.ProjectPage;
 import com.shoutoutz.api.project.domain.ProjectSummary;
 import com.shoutoutz.api.projectresource.domain.ResourceTopic;
-import com.shoutoutz.api.resourcesearch.application.dto.SearchHit;
+import com.shoutoutz.api.resourcesearch.application.search.SearchHit;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;

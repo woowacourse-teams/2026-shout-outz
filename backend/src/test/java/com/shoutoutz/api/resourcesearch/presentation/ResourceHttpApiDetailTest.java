@@ -19,7 +19,9 @@ import com.epages.restdocs.apispec.ResourceSnippetParameters;
 import com.epages.restdocs.apispec.Schema;
 import com.epages.restdocs.apispec.SimpleType;
 import com.shoutoutz.api.common.exception.custom.EntityNotFoundException;
-import com.shoutoutz.api.resourcesearch.application.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.explore.ExploreSearchService;
+import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceQueryService;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceCardResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceDetailResponse;
@@ -46,7 +48,13 @@ class ResourceHttpApiDetailTest {
     private MockMvc mockMvc;
 
     @MockitoBean
+    private ExploreSearchService exploreSearchService;
+
+    @MockitoBean
     private ResourceQueryService resourceQueryService;
+
+    @MockitoBean
+    private SearchKeywordService searchKeywordService;
 
     @Test
     @DisplayName("자료 상세를 준다")

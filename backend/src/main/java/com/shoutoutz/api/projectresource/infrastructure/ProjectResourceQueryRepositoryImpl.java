@@ -10,7 +10,7 @@ import com.shoutoutz.api.projectresource.domain.ProjectResourceKind;
 import com.shoutoutz.api.projectresource.domain.ResourceCount;
 import com.shoutoutz.api.projectresource.domain.ResourceTopic;
 import com.shoutoutz.api.projectresource.domain.TopicProject;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceCard;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
