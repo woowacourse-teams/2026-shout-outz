@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.explore;
 
 import com.shoutoutz.api.common.embedding.EmbeddingClient;
 import com.shoutoutz.api.common.embedding.EmbeddingException;
@@ -8,7 +8,6 @@ import com.shoutoutz.api.resourcesearch.application.search.HybridCandidateCollec
 import com.shoutoutz.api.resourcesearch.application.search.fusion.HybridCandidates;
 import com.shoutoutz.api.resourcesearch.application.search.fusion.HybridRanking;
 import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
-import com.shoutoutz.api.resourcesearch.application.dto.SectionedSearchHits;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;

@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application.dto;
+package com.shoutoutz.api.resourcesearch.application.explore;
 
 import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
 import com.shoutoutz.api.resourcesearch.application.search.SearchHit;

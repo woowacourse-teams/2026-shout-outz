@@ -1,18 +1,13 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.explore;
 
 import com.shoutoutz.api.common.exception.custom.EntityNotFoundException;
-import com.shoutoutz.api.resourcesearch.application.dto.MatchedProject;
-import com.shoutoutz.api.resourcesearch.application.dto.ProjectResourceCursor;
-import com.shoutoutz.api.resourcesearch.application.dto.ProjectResourceSlice;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardImageResolver;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardImages;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCursor;
 import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardQueryRepository;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceDetailQueryRepository;
 import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
-import com.shoutoutz.api.resourcesearch.application.dto.SectionedSearchHits;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;

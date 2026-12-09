@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application.dto;
+package com.shoutoutz.api.resourcesearch.application.explore;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.explore;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -7,10 +7,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.shoutoutz.api.common.exception.custom.BadRequestException;
-import com.shoutoutz.api.resourcesearch.application.dto.MatchedProject;
-import com.shoutoutz.api.resourcesearch.application.dto.ProjectResourceCursor;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCursor;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardImageResolver;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardImages;
 import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;

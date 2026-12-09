@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.explore;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -23,7 +23,6 @@ import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSear
 import com.shoutoutz.api.resourcesearch.application.search.semantic.ResourceSearchRepository;
 import com.shoutoutz.api.resourcesearch.application.search.semantic.SearchCandidates;
 import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
-import com.shoutoutz.api.resourcesearch.application.dto.SectionedSearchHits;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;

@@ -2,7 +2,7 @@ package com.shoutoutz.api.resourcesearch.presentation;
 
 import com.shoutoutz.api.common.response.SliceMetaResponse;
 import com.shoutoutz.api.common.response.SuccessResponse;
-import com.shoutoutz.api.resourcesearch.application.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.explore.ResourceQueryService;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceRecentRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchMoreRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchRequest;

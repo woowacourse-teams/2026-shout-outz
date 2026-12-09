@@ -1,11 +1,9 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.explore;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.shoutoutz.api.common.exception.custom.BadRequestException;
-import com.shoutoutz.api.resourcesearch.application.dto.ProjectResourceCursor;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCursor;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;

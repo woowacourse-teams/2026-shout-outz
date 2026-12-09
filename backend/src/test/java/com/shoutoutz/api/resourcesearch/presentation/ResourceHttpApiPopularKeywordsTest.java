@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.epages.restdocs.apispec.ResourceSnippetParameters;
 import com.epages.restdocs.apispec.Schema;
-import com.shoutoutz.api.resourcesearch.application.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.explore.ResourceQueryService;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularKeywordResponse;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

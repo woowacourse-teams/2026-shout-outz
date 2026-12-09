@@ -1,8 +1,7 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.explore;
 
 import com.shoutoutz.api.common.exception.custom.BadRequestException;
 import com.shoutoutz.api.common.exception.custom.InternalServerErrorException;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceSearchCursor;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import java.util.Base64;
 import lombok.RequiredArgsConstructor;

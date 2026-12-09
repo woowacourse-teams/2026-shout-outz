@@ -1,6 +1,5 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.explore;
 
-import com.shoutoutz.api.resourcesearch.application.dto.MatchedProject;
 import java.util.List;
 
 public interface ProjectNameFinder {

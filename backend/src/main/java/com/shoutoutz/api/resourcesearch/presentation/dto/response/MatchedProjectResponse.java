@@ -1,6 +1,6 @@
 package com.shoutoutz.api.resourcesearch.presentation.dto.response;
 
-import com.shoutoutz.api.resourcesearch.application.dto.MatchedProject;
+import com.shoutoutz.api.resourcesearch.application.explore.MatchedProject;
 
 public record MatchedProjectResponse(
         String name,
