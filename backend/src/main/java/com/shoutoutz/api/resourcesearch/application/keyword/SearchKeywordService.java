@@ -2,6 +2,7 @@ package com.shoutoutz.api.resourcesearch.application.keyword;
 
 import com.shoutoutz.api.resourcesearch.domain.SearchKeyword;
 import com.shoutoutz.api.resourcesearch.domain.SearchKeywordRepository;
+import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularKeywordResponse;
 import com.shoutoutz.api.visitor.domain.VisitorKey;
 import java.time.Clock;
 import java.time.Instant;
@@ -21,6 +22,9 @@ public class SearchKeywordService {
     public static final List<String> SUGGESTED_KEYWORDS = List.of(
             "LLM", "동시성", "부하 테스트", "무중단 배포", "쿼리 최적화", "모니터링", "웹 성능", "인증/인가");
 
+    private static final List<PopularKeywordResponse> POPULAR_KEYWORDS = SUGGESTED_KEYWORDS.stream()
+            .map(PopularKeywordResponse::new)
+            .toList();
     private static final ZoneId SEARCH_DATE_ZONE = ZoneId.of("Asia/Seoul");
     private static final int RAW_RETENTION_DAYS = 7;
 
@@ -36,5 +40,9 @@ public class SearchKeywordService {
     public void archiveExpired() {
         LocalDate today = LocalDate.ofInstant(clock.instant(), SEARCH_DATE_ZONE);
         searchKeywordRepository.archiveBefore(today.minusDays(RAW_RETENTION_DAYS - 1));
+    }
+
+    public List<PopularKeywordResponse> findPopularKeywords() {
+        return POPULAR_KEYWORDS;
     }
 }

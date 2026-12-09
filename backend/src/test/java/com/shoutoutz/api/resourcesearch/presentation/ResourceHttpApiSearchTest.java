@@ -23,6 +23,7 @@ import com.epages.restdocs.apispec.SimpleType;
 import com.shoutoutz.api.common.exception.custom.ServiceUnavailableException;
 import com.shoutoutz.api.common.restdocs.RestDocsFields;
 import com.shoutoutz.api.resourcesearch.application.explore.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.MatchedProjectResponse;
@@ -67,6 +68,9 @@ class ResourceHttpApiSearchTest {
 
     @MockitoBean
     private ResourceQueryService resourceQueryService;
+
+    @MockitoBean
+    private SearchKeywordService searchKeywordService;
 
     @Test
     @DisplayName("검색어로 자료를 찾으면 블로그, 문서, 테코톡 섹션별 카드를 준다")

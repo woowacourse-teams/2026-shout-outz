@@ -3,6 +3,7 @@ package com.shoutoutz.api.resourcesearch.presentation;
 import com.shoutoutz.api.common.response.SliceMetaResponse;
 import com.shoutoutz.api.common.response.SuccessResponse;
 import com.shoutoutz.api.resourcesearch.application.explore.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceRecentRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchMoreRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchRequest;
@@ -30,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ResourceHttpApi {
 
     private final ResourceQueryService resourceQueryService;
+    private final SearchKeywordService searchKeywordService;
 
     @GetMapping("/search")
     public ResponseEntity<SuccessResponse<ResourceSearchResponse>> search(
@@ -66,6 +68,6 @@ public class ResourceHttpApi {
 
     @GetMapping("/popular-keywords")
     public ResponseEntity<SuccessResponse<List<PopularKeywordResponse>>> findPopularKeywords() {
-        return ResponseEntity.ok(SuccessResponse.success(resourceQueryService.findPopularKeywords()));
+        return ResponseEntity.ok(SuccessResponse.success(searchKeywordService.findPopularKeywords()));
     }
 }

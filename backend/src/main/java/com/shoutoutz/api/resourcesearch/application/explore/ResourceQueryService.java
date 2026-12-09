@@ -16,7 +16,6 @@ import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceRecentR
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchMoreRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.MatchedProjectResponse;
-import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularKeywordResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceCardResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceDetailResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceSearchMoreResponse;
@@ -38,10 +37,6 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class ResourceQueryService {
-
-    private static final List<PopularKeywordResponse> POPULAR_KEYWORDS = SearchKeywordService.SUGGESTED_KEYWORDS.stream()
-            .map(PopularKeywordResponse::new)
-            .toList();
 
     private final SectionedResourceSearchService sectionedResourceSearchService;
     private final ResourceCardQueryRepository resourceCardQueryRepository;
@@ -123,10 +118,6 @@ public class ResourceQueryService {
                         resourceCardImageResolver.resolve(List.of(detail.card()))
                 ))
                 .orElseThrow(() -> new EntityNotFoundException(ResourceSearchErrorCode.RESOURCE_NOT_FOUND));
-    }
-
-    public List<PopularKeywordResponse> findPopularKeywords() {
-        return POPULAR_KEYWORDS;
     }
 
     /**

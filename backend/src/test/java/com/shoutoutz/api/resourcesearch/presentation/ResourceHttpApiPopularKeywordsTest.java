@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.epages.restdocs.apispec.ResourceSnippetParameters;
 import com.epages.restdocs.apispec.Schema;
 import com.shoutoutz.api.resourcesearch.application.explore.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularKeywordResponse;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -33,10 +34,13 @@ class ResourceHttpApiPopularKeywordsTest {
     @MockitoBean
     private ResourceQueryService resourceQueryService;
 
+    @MockitoBean
+    private SearchKeywordService searchKeywordService;
+
     @Test
     @DisplayName("인기 검색어 8개를 준다")
     void findsPopularKeywords() throws Exception {
-        given(resourceQueryService.findPopularKeywords()).willReturn(List.of(
+        given(searchKeywordService.findPopularKeywords()).willReturn(List.of(
                 new PopularKeywordResponse("LLM"), new PopularKeywordResponse("동시성"),
                 new PopularKeywordResponse("부하 테스트"), new PopularKeywordResponse("무중단 배포"),
                 new PopularKeywordResponse("쿼리 최적화"), new PopularKeywordResponse("모니터링"),
