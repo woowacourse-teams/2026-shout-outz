@@ -1,0 +1,86 @@
+name: Backend Test
+
+# 백엔드 PR이 머지되기 전에 테스트를 돌린다.
+# 지금까지 테스트는 머지 뒤 CodeBuild(buildspec.yml)에서만 돌아, 깨진 코드가 develop에 들어간 뒤에야 dev 배포가 실패했다.
+# 테스트 DB와 JDK는 buildspec.yml과 같은 것을 쓴다. 둘 중 하나를 바꾸면 다른 쪽도 같이 바꾼다.
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+    paths:
+      - backend/**
+      - appspec.yml
+      - buildspec.yml
+      - .github/workflows/backend-test.yml
+  # Gradle 캐시는 기본 브랜치(develop)에서 저장한 것만 모든 PR이 같이 읽는다.
+  # develop 머지 때도 한 번 돌려 캐시를 채운다.
+  push:
+    branches:
+      - develop
+    paths:
+      - backend/**
+      - appspec.yml
+      - buildspec.yml
+      - .github/workflows/backend-test.yml
+
+concurrency:
+  # 같은 PR에 새 커밋이 오면 이전 실행은 결과가 의미 없으니 취소한다.
+  # develop 푸시는 커밋마다 따로 돌린다.
+  group: backend-test-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      # backend/src/test/resources/application-test.yml 접속 정보(localhost:5432, shoutoutz/localdev)와 맞춘다.
+      postgres:
+        image: pgvector/pgvector:pg17-trixie
+        env:
+          POSTGRES_DB: shoutoutz
+          POSTGRES_USER: shoutoutz
+          POSTGRES_PASSWORD: localdev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shoutoutz -d shoutoutz"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '21'
+
+      - name: Set up Gradle
+        # 의존성·래퍼 캐시. 기본 브랜치(develop)에서만 저장하고 PR은 읽기만 한다(기본 동작).
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Test
+        run: |
+          chmod +x backend/gradlew
+          ./backend/gradlew -p backend --no-daemon test
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-report
+          path: |
+            backend/build/reports/tests/test/
+            backend/build/test-results/test/
+          retention-days: 7
+          if-no-files-found: ignore
