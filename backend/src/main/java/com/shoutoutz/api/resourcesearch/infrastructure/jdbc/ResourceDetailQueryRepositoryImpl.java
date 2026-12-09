@@ -3,11 +3,11 @@ package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 import static com.shoutoutz.api.resourcesearch.infrastructure.jdbc.ResourceCardQueryRepositoryImpl.CARD_COLUMNS;
 import static com.shoutoutz.api.resourcesearch.infrastructure.jdbc.ResourceCardQueryRepositoryImpl.VISIBLE_PROJECT_JOIN;
 
-import com.shoutoutz.api.resourcesearch.application.ResourceDetailQueryRepository;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceCard;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceDetail;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceExperience;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceLinkPreview;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceDetailQueryRepository;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceDetail;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceExperience;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceLinkPreview;
 import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
 import com.shoutoutz.api.resourcesearch.infrastructure.pgvector.JdbcResourceSearchRepository;
 import java.sql.Array;

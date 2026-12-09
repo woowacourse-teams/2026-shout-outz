@@ -2,7 +2,7 @@ package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.shoutoutz.api.resourcesearch.application.ResourceFaviconQueryRepository;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceFaviconQueryRepository;
 import com.shoutoutz.api.resourcesearch.support.ResourceDocumentFixture;
 import java.util.List;
 import java.util.Map;

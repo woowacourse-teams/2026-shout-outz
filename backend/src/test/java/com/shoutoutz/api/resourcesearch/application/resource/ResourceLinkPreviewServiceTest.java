@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;

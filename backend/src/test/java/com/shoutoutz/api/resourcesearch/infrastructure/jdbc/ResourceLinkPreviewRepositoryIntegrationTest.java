@@ -2,7 +2,7 @@ package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.shoutoutz.api.resourcesearch.application.ResourceLinkPreviewRepository;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceLinkPreviewRepository;
 import com.shoutoutz.api.resourcesearch.support.ResourceDocumentFixture;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

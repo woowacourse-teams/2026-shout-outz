@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.resource;
 
 public interface ResourceLinkPreviewRepository {
 

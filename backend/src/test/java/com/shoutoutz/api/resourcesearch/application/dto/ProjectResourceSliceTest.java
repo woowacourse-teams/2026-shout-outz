@@ -2,6 +2,7 @@ package com.shoutoutz.api.resourcesearch.application.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

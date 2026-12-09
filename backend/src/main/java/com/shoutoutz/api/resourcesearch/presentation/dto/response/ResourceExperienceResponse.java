@@ -1,6 +1,6 @@
 package com.shoutoutz.api.resourcesearch.presentation.dto.response;
 
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceExperience;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceExperience;
 import java.util.List;
 
 public record ResourceExperienceResponse(

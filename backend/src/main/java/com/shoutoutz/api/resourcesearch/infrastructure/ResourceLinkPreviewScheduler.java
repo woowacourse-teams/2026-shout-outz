@@ -1,6 +1,6 @@
 package com.shoutoutz.api.resourcesearch.infrastructure;
 
-import com.shoutoutz.api.resourcesearch.application.ResourceLinkPreviewService;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceLinkPreviewService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

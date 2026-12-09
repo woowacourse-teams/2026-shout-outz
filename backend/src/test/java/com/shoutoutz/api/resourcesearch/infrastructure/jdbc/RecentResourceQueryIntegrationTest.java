@@ -2,8 +2,8 @@ package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.shoutoutz.api.resourcesearch.application.ResourceCardQueryRepository;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceCard;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardQueryRepository;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;
 import com.shoutoutz.api.resourcesearch.support.ResourceDocumentFixture;
 import java.time.Instant;

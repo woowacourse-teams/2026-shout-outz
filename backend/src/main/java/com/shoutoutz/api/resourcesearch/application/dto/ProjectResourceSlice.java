@@ -1,5 +1,6 @@
 package com.shoutoutz.api.resourcesearch.application.dto;
 
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
 import java.util.List;
 
 /**

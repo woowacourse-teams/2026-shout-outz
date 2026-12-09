@@ -1,9 +1,7 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.resource;
 
 import com.shoutoutz.api.media.application.MediaUrlResolver;
 import com.shoutoutz.api.media.infrastructure.s3.MediaVariant;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceCard;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceCardImages;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;

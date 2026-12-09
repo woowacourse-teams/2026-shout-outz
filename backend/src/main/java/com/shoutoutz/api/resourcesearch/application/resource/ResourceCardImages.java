@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application.dto;
+package com.shoutoutz.api.resourcesearch.application.resource;
 
 import com.shoutoutz.api.resourcesearch.domain.BlogPlatformIcon;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;

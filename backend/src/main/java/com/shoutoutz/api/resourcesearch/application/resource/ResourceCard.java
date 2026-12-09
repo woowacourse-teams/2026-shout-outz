@@ -1,4 +1,4 @@
-package com.shoutoutz.api.resourcesearch.application.dto;
+package com.shoutoutz.api.resourcesearch.application.resource;
 
 import java.time.Instant;
 import java.util.regex.Pattern;

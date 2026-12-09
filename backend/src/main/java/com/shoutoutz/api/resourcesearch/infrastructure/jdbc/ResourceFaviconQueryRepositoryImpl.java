@@ -1,6 +1,6 @@
 package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 
-import com.shoutoutz.api.resourcesearch.application.ResourceFaviconQueryRepository;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceFaviconQueryRepository;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;

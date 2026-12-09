@@ -1,6 +1,6 @@
 package com.shoutoutz.api.resourcesearch.presentation.dto.response;
 
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceLinkPreview;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceLinkPreview;
 
 public record ResourceLinkPreviewResponse(String title, String description, String imageUrl, String siteName) {
 

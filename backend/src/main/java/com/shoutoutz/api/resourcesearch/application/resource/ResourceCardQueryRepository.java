@@ -1,7 +1,6 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.resource;
 
 import com.shoutoutz.api.resourcesearch.application.dto.ProjectResourceCursor;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceCard;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import java.util.List;

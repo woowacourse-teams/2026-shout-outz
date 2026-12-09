@@ -1,6 +1,5 @@
-package com.shoutoutz.api.resourcesearch.application;
+package com.shoutoutz.api.resourcesearch.application.resource;
 
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceDetail;
 import java.util.Optional;
 
 public interface ResourceDetailQueryRepository {

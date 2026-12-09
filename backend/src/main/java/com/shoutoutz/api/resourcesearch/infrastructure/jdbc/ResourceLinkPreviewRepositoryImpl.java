@@ -1,6 +1,6 @@
 package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 
-import com.shoutoutz.api.resourcesearch.application.ResourceLinkPreviewRepository;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceLinkPreviewRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
