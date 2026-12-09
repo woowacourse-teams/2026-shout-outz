@@ -12,7 +12,7 @@ import com.shoutoutz.api.resourcesearch.application.resource.ResourceDetail;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceDetailQueryRepository;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceExperience;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceLinkPreview;
-import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicName;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceCardResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceDetailResponse;
@@ -48,7 +48,7 @@ class ResourceQueryServiceDetailTest {
         given(resourceCardImageResolver.resolve(List.of(card))).willReturn(new ResourceCardImages(
                 Map.of(31L, URI.create("https://cdn.example.com/media/project/31/thumbnail")), Map.of()));
         given(resourceDetailQueryRepository.findById(101L)).willReturn(Optional.of(new ResourceDetail(
-                card, "problem_solving", new ResourceTopic("concurrency", "동시성 제어/락"),
+                card, "problem_solving", new ResourceTopicName("concurrency", "동시성 제어/락"),
                 List.of("배울 점"), List.of("Redis", "Redisson"), List.of(new ResourceExperience("문제", null, "해결", null, List.of("Redis"))),
                 new ResourceLinkPreview("미리보기 제목", null, "https://example.com/og.png", "Example"))));
 

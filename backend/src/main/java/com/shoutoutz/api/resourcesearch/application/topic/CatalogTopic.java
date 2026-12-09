@@ -2,5 +2,5 @@ package com.shoutoutz.api.resourcesearch.application.topic;
 
 import com.shoutoutz.api.resourcesearch.domain.ResourceTopicSide;
 
-public record CatalogTopic(ResourceTopicSide side, ResourceTopic topic) {
+public record CatalogTopic(ResourceTopicSide side, ResourceTopicName topic) {
 }

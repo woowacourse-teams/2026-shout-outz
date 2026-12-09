@@ -1,12 +1,12 @@
 package com.shoutoutz.api.resourcesearch.application.resource;
 
-import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicName;
 import java.util.List;
 
 public record ResourceDetail(
         ResourceCard card,
         String contentType,
-        ResourceTopic topic,
+        ResourceTopicName topic,
         List<String> keyPoints,
         List<String> techTags,
         List<ResourceExperience> experiences,

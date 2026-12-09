@@ -3,7 +3,7 @@ package com.shoutoutz.api.resourcesearch.infrastructure.jdbc;
 import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicQueryRepository;
 import com.shoutoutz.api.resourcesearch.application.topic.CatalogTopic;
 import com.shoutoutz.api.resourcesearch.application.topic.PopularTopic;
-import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicName;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTopicSide;
 import com.shoutoutz.api.resourcesearch.infrastructure.pgvector.JdbcResourceSearchRepository;
 import java.sql.ResultSet;
@@ -52,7 +52,7 @@ public class ResourceTopicQueryRepositoryImpl implements ResourceTopicQueryRepos
         ));
     }
 
-    private ResourceTopic topicOf(ResultSet resultSet) throws SQLException {
-        return new ResourceTopic(resultSet.getString("id"), resultSet.getString("name"));
+    private ResourceTopicName topicOf(ResultSet resultSet) throws SQLException {
+        return new ResourceTopicName(resultSet.getString("id"), resultSet.getString("name"));
     }
 }

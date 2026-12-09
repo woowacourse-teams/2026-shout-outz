@@ -8,7 +8,7 @@ import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceDetail;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceExperience;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceLinkPreview;
-import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicName;
 import com.shoutoutz.api.resourcesearch.infrastructure.pgvector.JdbcResourceSearchRepository;
 import java.sql.Array;
 import java.sql.ResultSet;
@@ -91,12 +91,12 @@ public class ResourceDetailQueryRepositoryImpl implements ResourceDetailQueryRep
         );
     }
 
-    private ResourceTopic topicOf(ResultSet resultSet) throws SQLException {
+    private ResourceTopicName topicOf(ResultSet resultSet) throws SQLException {
         String topicId = resultSet.getString("topic_id");
         if (topicId == null) {
             return null;
         }
-        return new ResourceTopic(topicId, resultSet.getString("topic_name"));
+        return new ResourceTopicName(topicId, resultSet.getString("topic_name"));
     }
 
     private List<String> textsOf(Array array) throws SQLException {
@@ -109,7 +109,7 @@ public class ResourceDetailQueryRepositoryImpl implements ResourceDetailQueryRep
     private record DetailRow(
             ResourceCard card,
             String contentType,
-            ResourceTopic topic,
+            ResourceTopicName topic,
             List<String> keyPoints,
             List<String> techTags,
             ResourceLinkPreview linkPreview

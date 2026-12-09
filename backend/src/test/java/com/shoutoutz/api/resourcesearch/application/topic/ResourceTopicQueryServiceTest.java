@@ -5,7 +5,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicName;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTopicSide;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceTopicPopularRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularTopicResponse;
@@ -77,7 +77,7 @@ class ResourceTopicQueryServiceTest {
     @DisplayName("많이 다룬 주제를 요청한 개수만큼 자료 수와 함께 준다")
     void findsPopularTopicsWithRequestedSize() {
         given(resourceTopicQueryRepository.findMostCovered(3)).willReturn(List.of(
-                new PopularTopic(new ResourceTopic("ci_cd", "CI/CD"), 42)));
+                new PopularTopic(new ResourceTopicName("ci_cd", "CI/CD"), 42)));
 
         List<PopularTopicResponse> topics = resourceTopicQueryService.findPopular(new ResourceTopicPopularRequest(3));
 
@@ -95,14 +95,14 @@ class ResourceTopicQueryServiceTest {
     }
 
     private CatalogTopic topic(ResourceTopicSide side, String topicId, String name) {
-        return new CatalogTopic(side, new ResourceTopic(topicId, name));
+        return new CatalogTopic(side, new ResourceTopicName(topicId, name));
     }
 
     @Test
     @DisplayName("같은 개수의 많이 다룬 주제를 다시 조회하면 저장소를 다시 읽지 않는다")
     void cachesPopularTopicsBySize() {
         given(resourceTopicQueryRepository.findMostCovered(10)).willReturn(List.of(
-                new PopularTopic(new ResourceTopic("ci_cd", "CI/CD"), 42)));
+                new PopularTopic(new ResourceTopicName("ci_cd", "CI/CD"), 42)));
 
         resourceTopicQueryService.findPopular(new ResourceTopicPopularRequest(10));
         List<PopularTopicResponse> second = resourceTopicQueryService.findPopular(new ResourceTopicPopularRequest(10));

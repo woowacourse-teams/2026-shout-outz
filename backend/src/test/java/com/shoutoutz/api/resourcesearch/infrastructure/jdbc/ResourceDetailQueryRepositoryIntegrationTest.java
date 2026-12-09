@@ -7,7 +7,7 @@ import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceDetail;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceExperience;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceLinkPreview;
-import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicName;
 import com.shoutoutz.api.resourcesearch.support.ResourceDocumentFixture;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -56,7 +56,7 @@ class ResourceDetailQueryRepositoryIntegrationTest {
         assertThat(detail.card().resourceId()).isEqualTo(id);
         assertThat(detail.card().team()).isEqualTo(new ResourceCard.Team("쫄", "zzol", null));
         assertThat(detail.contentType()).isEqualTo("problem_solving");
-        assertThat(detail.topic()).isEqualTo(new ResourceTopic("concurrency", "동시성 제어/락"));
+        assertThat(detail.topic()).isEqualTo(new ResourceTopicName("concurrency", "동시성 제어/락"));
         assertThat(detail.keyPoints()).containsExactly("락 범위를 줄이는 방법", "재시도 흐름");
         assertThat(detail.techTags()).containsExactly("Redis", "Redisson");
         assertThat(detail.experiences()).isEmpty();

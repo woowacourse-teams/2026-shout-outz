@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicQueryRepository;
 import com.shoutoutz.api.resourcesearch.application.topic.CatalogTopic;
 import com.shoutoutz.api.resourcesearch.application.topic.PopularTopic;
-import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicName;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTopicSide;
 import com.shoutoutz.api.resourcesearch.support.ResourceDocumentFixture;
 import java.util.List;
@@ -79,9 +79,9 @@ class ResourceTopicQueryRepositoryIntegrationTest {
         List<PopularTopic> topics = resourceTopicQueryRepository.findMostCovered(10);
 
         assertThat(topics).containsExactly(
-                new PopularTopic(new ResourceTopic("concurrency", "동시성 제어/락"), 3),
-                new PopularTopic(new ResourceTopic("cicd", "CI/CD"), 2),
-                new PopularTopic(new ResourceTopic("auth", "인증/인가"), 2));
+                new PopularTopic(new ResourceTopicName("concurrency", "동시성 제어/락"), 3),
+                new PopularTopic(new ResourceTopicName("cicd", "CI/CD"), 2),
+                new PopularTopic(new ResourceTopicName("auth", "인증/인가"), 2));
     }
 
     @Test
@@ -95,7 +95,7 @@ class ResourceTopicQueryRepositoryIntegrationTest {
 
         List<PopularTopic> topics = resourceTopicQueryRepository.findMostCovered(10);
 
-        assertThat(topics).containsExactly(new PopularTopic(new ResourceTopic("concurrency", "동시성 제어/락"), 2));
+        assertThat(topics).containsExactly(new PopularTopic(new ResourceTopicName("concurrency", "동시성 제어/락"), 2));
     }
 
     @Test
