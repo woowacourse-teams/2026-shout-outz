@@ -2,8 +2,9 @@ package com.shoutoutz.api.resourcesearch.presentation;
 
 import com.shoutoutz.api.common.response.SliceMetaResponse;
 import com.shoutoutz.api.common.response.SuccessResponse;
-import com.shoutoutz.api.resourcesearch.application.explore.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.explore.ExploreSearchService;
 import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceQueryService;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceRecentRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchMoreRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchRequest;
@@ -30,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class ResourceHttpApi {
 
+    private final ExploreSearchService exploreSearchService;
     private final ResourceQueryService resourceQueryService;
     private final SearchKeywordService searchKeywordService;
 
@@ -38,14 +40,14 @@ public class ResourceHttpApi {
             @Valid @ModelAttribute ResourceSearchRequest request,
             @Visitor VisitorKey visitorKey
     ) {
-        return ResponseEntity.ok(SuccessResponse.success(resourceQueryService.search(request, visitorKey)));
+        return ResponseEntity.ok(SuccessResponse.success(exploreSearchService.search(request, visitorKey)));
     }
 
     @GetMapping("/search/more")
     public ResponseEntity<SuccessResponse<List<ResourceCardResponse>>> searchMore(
             @Valid @ModelAttribute ResourceSearchMoreRequest request
     ) {
-        ResourceSearchMoreResponse response = resourceQueryService.searchMore(request);
+        ResourceSearchMoreResponse response = exploreSearchService.searchMore(request);
         SliceMetaResponse meta = new SliceMetaResponse(
                 response.nextCursor(),
                 response.nextCursor() != null,

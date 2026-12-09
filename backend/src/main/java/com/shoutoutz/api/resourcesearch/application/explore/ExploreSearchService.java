@@ -1,23 +1,18 @@
 package com.shoutoutz.api.resourcesearch.application.explore;
 
-import com.shoutoutz.api.common.exception.custom.EntityNotFoundException;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardImageResolver;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardImages;
 import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
 import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardQueryRepository;
-import com.shoutoutz.api.resourcesearch.application.resource.ResourceDetailQueryRepository;
 import com.shoutoutz.api.resourcesearch.application.search.RankedResource;
-import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;
 import com.shoutoutz.api.resourcesearch.domain.ResourceTrack;
 import com.shoutoutz.api.resourcesearch.domain.SearchKeyword;
-import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceRecentRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchMoreRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.MatchedProjectResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceCardResponse;
-import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceDetailResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceSearchMoreResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceSearchResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceSectionResponse;
@@ -36,11 +31,10 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ResourceQueryService {
+public class ExploreSearchService {
 
     private final SectionedResourceSearchService sectionedResourceSearchService;
     private final ResourceCardQueryRepository resourceCardQueryRepository;
-    private final ResourceDetailQueryRepository resourceDetailQueryRepository;
     private final SearchKeywordService searchKeywordService;
     private final ResourceCardImageResolver resourceCardImageResolver;
     private final ProjectNameFinder projectNameFinder;
@@ -101,23 +95,6 @@ public class ResourceQueryService {
                 resourceSearchCursorCodec.encode(ResourceSearchCursor.ofProject(slice.nextCursor())),
                 resourceCardQueryRepository.countByProjects(projectIds, section, request.track())
         );
-    }
-
-    public List<ResourceCardResponse> findRecent(ResourceRecentRequest request) {
-        List<ResourceCard> cards = resourceCardQueryRepository.findRecent(request.kind(), request.resolvedSize());
-        ResourceCardImages images = resourceCardImageResolver.resolve(cards);
-        return cards.stream()
-                .map(card -> ResourceCardResponse.from(card, images))
-                .toList();
-    }
-
-    public ResourceDetailResponse findDetail(long resourceId) {
-        return resourceDetailQueryRepository.findById(resourceId)
-                .map(detail -> ResourceDetailResponse.from(
-                        detail,
-                        resourceCardImageResolver.resolve(List.of(detail.card()))
-                ))
-                .orElseThrow(() -> new EntityNotFoundException(ResourceSearchErrorCode.RESOURCE_NOT_FOUND));
     }
 
     /**

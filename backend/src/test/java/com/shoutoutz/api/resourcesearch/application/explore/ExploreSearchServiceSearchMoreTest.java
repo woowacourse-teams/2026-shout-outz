@@ -30,7 +30,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
-class ResourceQueryServiceSearchMoreTest {
+class ExploreSearchServiceSearchMoreTest {
 
     private static final Instant PUBLISHED_AT = Instant.parse("2026-10-20T01:00:00Z");
     private static final int LIMIT = ResourceSection.DOCUMENT.limit();
@@ -55,7 +55,7 @@ class ResourceQueryServiceSearchMoreTest {
             new ResourceSearchCursorCodec(JsonMapper.builder().build());
 
     @InjectMocks
-    private ResourceQueryService resourceQueryService;
+    private ExploreSearchService exploreSearchService;
 
     @Test
     @DisplayName("커서 다음의 프로젝트 자료를 섹션 상한만큼 주고, 뒤에 더 있으면 다음 커서와 전체 수를 준다")
@@ -69,7 +69,7 @@ class ResourceQueryServiceSearchMoreTest {
                 .willReturn(84L);
         given(resourceCardImageResolver.resolve(any())).willReturn(ResourceCardImages.NONE);
 
-        ResourceSearchMoreResponse response = resourceQueryService.searchMore(new ResourceSearchMoreRequest(
+        ResourceSearchMoreResponse response = exploreSearchService.searchMore(new ResourceSearchMoreRequest(
                 "Rilog", ResourceTrack.BE, ResourceSection.DOCUMENT, resourceSearchCursorCodec.encode(ResourceSearchCursor.ofProject(cursor))));
 
         assertThat(response.items()).extracting(ResourceCardResponse::resourceId)
@@ -91,7 +91,7 @@ class ResourceQueryServiceSearchMoreTest {
         given(resourceCardQueryRepository.countByProjects(List.of(7L), ResourceSection.BLOG, null)).willReturn(2L);
         given(resourceCardImageResolver.resolve(any())).willReturn(ResourceCardImages.NONE);
 
-        ResourceSearchMoreResponse response = resourceQueryService.searchMore(
+        ResourceSearchMoreResponse response = exploreSearchService.searchMore(
                 new ResourceSearchMoreRequest("Rilog", null, ResourceSection.BLOG, null));
 
         assertThat(response.items()).extracting(ResourceCardResponse::resourceId).containsExactly(3L, 2L);
@@ -106,7 +106,7 @@ class ResourceQueryServiceSearchMoreTest {
         given(resourceCardQueryRepository.findByIds(page)).willReturn(page.stream().map(this::card).toList());
         given(resourceCardImageResolver.resolve(any())).willReturn(ResourceCardImages.NONE);
 
-        ResourceSearchMoreResponse response = resourceQueryService.searchMore(new ResourceSearchMoreRequest(
+        ResourceSearchMoreResponse response = exploreSearchService.searchMore(new ResourceSearchMoreRequest(
                 "동시성", null, ResourceSection.DOCUMENT,
                 resourceSearchCursorCodec.encode(ResourceSearchCursor.ofRanked(remaining, 45))));
 
@@ -125,7 +125,7 @@ class ResourceQueryServiceSearchMoreTest {
                         PUBLISHED_AT, null, null)));
         given(resourceCardImageResolver.resolve(any())).willReturn(ResourceCardImages.NONE);
 
-        ResourceSearchMoreResponse response = resourceQueryService.searchMore(new ResourceSearchMoreRequest(
+        ResourceSearchMoreResponse response = exploreSearchService.searchMore(new ResourceSearchMoreRequest(
                 "동시성", null, ResourceSection.DOCUMENT,
                 resourceSearchCursorCodec.encode(ResourceSearchCursor.ofRanked(List.of(31L, 32L), 22))));
 
@@ -139,7 +139,7 @@ class ResourceQueryServiceSearchMoreTest {
     void returnsNothingWithoutNamedProject() {
         given(projectNameFinder.findNamed("동시성")).willReturn(List.of());
 
-        ResourceSearchMoreResponse response = resourceQueryService.searchMore(
+        ResourceSearchMoreResponse response = exploreSearchService.searchMore(
                 new ResourceSearchMoreRequest("동시성", null, ResourceSection.BLOG, null));
 
         assertThat(response.items()).isEmpty();
@@ -151,7 +151,7 @@ class ResourceQueryServiceSearchMoreTest {
     @Test
     @DisplayName("풀 수 없는 커서는 잘못된 요청이다")
     void rejectsInvalidCursor() {
-        assertThatThrownBy(() -> resourceQueryService.searchMore(
+        assertThatThrownBy(() -> exploreSearchService.searchMore(
                 new ResourceSearchMoreRequest("Rilog", null, ResourceSection.BLOG, "!!!")))
                 .isInstanceOf(BadRequestException.class);
 

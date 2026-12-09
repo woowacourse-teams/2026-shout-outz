@@ -21,8 +21,9 @@ import com.epages.restdocs.apispec.ResourceSnippetParameters;
 import com.epages.restdocs.apispec.Schema;
 import com.epages.restdocs.apispec.SimpleType;
 import com.shoutoutz.api.common.exception.custom.BadRequestException;
-import com.shoutoutz.api.resourcesearch.application.explore.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.explore.ExploreSearchService;
 import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceQueryService;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchMoreRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceCardResponse;
@@ -50,6 +51,9 @@ class ResourceHttpApiSearchMoreTest {
     private MockMvc mockMvc;
 
     @MockitoBean
+    private ExploreSearchService exploreSearchService;
+
+    @MockitoBean
     private ResourceQueryService resourceQueryService;
 
     @MockitoBean
@@ -58,7 +62,7 @@ class ResourceHttpApiSearchMoreTest {
     @Test
     @DisplayName("프로젝트 이름 검색에서 받은 커서로 그 프로젝트의 자료를 이어서 준다")
     void searchesMoreResourcesOfNamedProject() throws Exception {
-        given(resourceQueryService.searchMore(any(ResourceSearchMoreRequest.class)))
+        given(exploreSearchService.searchMore(any(ResourceSearchMoreRequest.class)))
                 .willReturn(new ResourceSearchMoreResponse(
                         List.of(new ResourceCardResponse(
                                 3380L, "github-pr", "[Feature] #686 The Rilog. API 연동",
@@ -132,7 +136,7 @@ class ResourceHttpApiSearchMoreTest {
     @Test
     @DisplayName("마지막 페이지면 다음 커서 없이 hasNext가 false다")
     void marksLastPage() throws Exception {
-        given(resourceQueryService.searchMore(any(ResourceSearchMoreRequest.class)))
+        given(exploreSearchService.searchMore(any(ResourceSearchMoreRequest.class)))
                 .willReturn(new ResourceSearchMoreResponse(List.of(), null, 20L));
 
         mockMvc.perform(get("/api/v1/resources/search/more")
@@ -156,7 +160,7 @@ class ResourceHttpApiSearchMoreTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
-        verifyNoInteractions(resourceQueryService);
+        verifyNoInteractions(exploreSearchService);
     }
 
     @Test
@@ -169,14 +173,14 @@ class ResourceHttpApiSearchMoreTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
-        verifyNoInteractions(resourceQueryService);
+        verifyNoInteractions(exploreSearchService);
     }
 
     @Test
     @DisplayName("풀 수 없는 커서면 400을 준다")
     void rejectsInvalidCursor() throws Exception {
         willThrow(new BadRequestException(ResourceSearchErrorCode.RESOURCE_SEARCH_CURSOR_INVALID))
-                .given(resourceQueryService).searchMore(any(ResourceSearchMoreRequest.class));
+                .given(exploreSearchService).searchMore(any(ResourceSearchMoreRequest.class));
 
         mockMvc.perform(get("/api/v1/resources/search/more")
                         .queryParam("keyword", "Rilog")

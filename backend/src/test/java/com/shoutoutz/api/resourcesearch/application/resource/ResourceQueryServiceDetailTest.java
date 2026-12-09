@@ -1,17 +1,10 @@
-package com.shoutoutz.api.resourcesearch.application.explore;
+package com.shoutoutz.api.resourcesearch.application.resource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
 import com.shoutoutz.api.common.exception.custom.EntityNotFoundException;
-import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
-import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardImageResolver;
-import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardImages;
-import com.shoutoutz.api.resourcesearch.application.resource.ResourceDetail;
-import com.shoutoutz.api.resourcesearch.application.resource.ResourceDetailQueryRepository;
-import com.shoutoutz.api.resourcesearch.application.resource.ResourceExperience;
-import com.shoutoutz.api.resourcesearch.application.resource.ResourceLinkPreview;
 import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicName;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceCardResponse;

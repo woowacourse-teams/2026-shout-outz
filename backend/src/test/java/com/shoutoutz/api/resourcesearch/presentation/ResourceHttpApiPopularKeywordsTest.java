@@ -12,8 +12,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.epages.restdocs.apispec.ResourceSnippetParameters;
 import com.epages.restdocs.apispec.Schema;
-import com.shoutoutz.api.resourcesearch.application.explore.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.explore.ExploreSearchService;
 import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceQueryService;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularKeywordResponse;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -30,6 +31,9 @@ class ResourceHttpApiPopularKeywordsTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private ExploreSearchService exploreSearchService;
 
     @MockitoBean
     private ResourceQueryService resourceQueryService;

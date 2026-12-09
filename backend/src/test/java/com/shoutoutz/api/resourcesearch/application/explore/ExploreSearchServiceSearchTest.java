@@ -38,7 +38,7 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
-class ResourceQueryServiceSearchTest {
+class ExploreSearchServiceSearchTest {
 
     private static final VisitorKey VISITOR = new VisitorKey("a".repeat(64));
     private static final Instant PUBLISHED_AT = Instant.parse("2026-10-20T01:00:00Z");
@@ -66,7 +66,7 @@ class ResourceQueryServiceSearchTest {
     private ResourceCardImageResolver resourceCardImageResolver;
 
     @InjectMocks
-    private ResourceQueryService resourceQueryService;
+    private ExploreSearchService exploreSearchService;
 
     @BeforeEach
     void setUp() {
@@ -81,7 +81,7 @@ class ResourceQueryServiceSearchTest {
         given(resourceCardQueryRepository.findByIds(List.of(3L, 2L, 1L, 4L)))
                 .willReturn(List.of(card(3, "blog-post"), card(2, "blog-post"), card(1, "github-pr"), card(4, "youtube-tekotalk")));
 
-        ResourceSearchResponse response = resourceQueryService.search(new ResourceSearchRequest("동시성", ResourceTrack.BE), VISITOR);
+        ResourceSearchResponse response = exploreSearchService.search(new ResourceSearchRequest("동시성", ResourceTrack.BE), VISITOR);
 
         assertThat(ids(response.blogs().items())).containsExactly(3L, 2L);
         assertThat(ids(response.documents().items())).containsExactly(1L);
@@ -95,7 +95,7 @@ class ResourceQueryServiceSearchTest {
                 hit(1, "blog-post"), hit(2, "blog-post"))));
         given(resourceCardQueryRepository.findByIds(List.of(1L, 2L))).willReturn(List.of(card(2, "blog-post")));
 
-        ResourceSearchResponse response = resourceQueryService.search(new ResourceSearchRequest("동시성", null), VISITOR);
+        ResourceSearchResponse response = exploreSearchService.search(new ResourceSearchRequest("동시성", null), VISITOR);
 
         assertThat(ids(response.blogs().items())).containsExactly(2L);
     }
@@ -105,7 +105,7 @@ class ResourceQueryServiceSearchTest {
     void recordsNormalizedKeyword() {
         given(sectionedResourceSearchService.search("Spring  Boot", null)).willReturn(SectionedSearchHits.from(List.of()));
 
-        resourceQueryService.search(new ResourceSearchRequest("Spring  Boot", null), VISITOR);
+        exploreSearchService.search(new ResourceSearchRequest("Spring  Boot", null), VISITOR);
 
         verify(searchKeywordService).record(SearchKeyword.from("spring boot"), VISITOR);
     }
@@ -119,7 +119,7 @@ class ResourceQueryServiceSearchTest {
                 hit(1, "blog-post"))));
         given(resourceCardQueryRepository.findByIds(List.of(1L))).willReturn(List.of(card(1, "blog-post")));
 
-        ResourceSearchResponse response = resourceQueryService.search(new ResourceSearchRequest("동시성", null), VISITOR);
+        ResourceSearchResponse response = exploreSearchService.search(new ResourceSearchRequest("동시성", null), VISITOR);
 
         assertThat(ids(response.blogs().items())).containsExactly(1L);
     }
@@ -134,7 +134,7 @@ class ResourceQueryServiceSearchTest {
         given(resourceCardQueryRepository.findLatestByProjects(List.of(7L, 9L), ResourceSection.DOCUMENT, ResourceTrack.BE, null, ResourceSection.DOCUMENT.limit() + 1))
                 .willReturn(List.of(card(1, "github-pr")));
 
-        ResourceSearchResponse response = resourceQueryService.search(new ResourceSearchRequest("Rilog", ResourceTrack.BE), VISITOR);
+        ResourceSearchResponse response = exploreSearchService.search(new ResourceSearchRequest("Rilog", ResourceTrack.BE), VISITOR);
 
         assertThat(response.matchedProjects()).containsExactly(
                 new MatchedProjectResponse("Rilog.", "rilog"), new MatchedProjectResponse("리로그", "rilog-2025"));
@@ -158,7 +158,7 @@ class ResourceQueryServiceSearchTest {
         given(resourceCardQueryRepository.findByIds(List.of(10L, 12L, 13L)))
                 .willReturn(List.of(card(10, "blog-post"), card(12, "github-pr"), card(13, "youtube-tekotalk")));
 
-        ResourceSearchResponse response = resourceQueryService.search(new ResourceSearchRequest("동시성", null), VISITOR);
+        ResourceSearchResponse response = exploreSearchService.search(new ResourceSearchRequest("동시성", null), VISITOR);
 
         assertThat(response.matchedProjects()).containsExactly(new MatchedProjectResponse("동시성", "concurrency"));
         assertThat(ids(response.blogs().items())).containsExactly(3L, 10L);
@@ -179,7 +179,7 @@ class ResourceQueryServiceSearchTest {
                 LongStream.rangeClosed(1, limit).mapToObj(id -> card(id, "blog-post")),
                 Stream.of(card(900, "github-pr"))).toList());
 
-        ResourceSearchResponse response = resourceQueryService.search(new ResourceSearchRequest("동시성", null), VISITOR);
+        ResourceSearchResponse response = exploreSearchService.search(new ResourceSearchRequest("동시성", null), VISITOR);
 
         assertThat(response.blogs().items()).hasSize(limit);
         assertThat(resourceSearchCursorCodec.decode(response.blogs().nextCursor())).isEqualTo(ResourceSearchCursor.ofRanked(
@@ -198,7 +198,7 @@ class ResourceQueryServiceSearchTest {
         given(resourceCardQueryRepository.findLatestByProjects(List.of(7L), ResourceSection.DOCUMENT, null, null, limit + 1))
                 .willReturn(LongStream.rangeClosed(1, limit + 1).map(id -> 100 - id).mapToObj(id -> card(id, "github-pr")).toList());
 
-        ResourceSearchResponse response = resourceQueryService.search(new ResourceSearchRequest("Rilog", null), VISITOR);
+        ResourceSearchResponse response = exploreSearchService.search(new ResourceSearchRequest("Rilog", null), VISITOR);
 
         assertThat(response.blogs().nextCursor()).isNull();
         assertThat(response.documents().items()).hasSize(limit);
@@ -225,7 +225,7 @@ class ResourceQueryServiceSearchTest {
         given(resourceCardQueryRepository.findByIds(otherIds))
                 .willReturn(otherIds.stream().map(id -> card(id, "blog-post")).toList());
 
-        ResourceSearchResponse response = resourceQueryService.search(new ResourceSearchRequest("동시성", null), VISITOR);
+        ResourceSearchResponse response = exploreSearchService.search(new ResourceSearchRequest("동시성", null), VISITOR);
 
         assertThat(ids(response.blogs().items())).containsExactly(1L, 21L, 22L, 23L, 24L, 25L);
     }
@@ -242,7 +242,7 @@ class ResourceQueryServiceSearchTest {
                 hit(500, "blog-post"))));
         given(resourceCardQueryRepository.findByIds(List.of(500L))).willReturn(List.of(card(500, "blog-post")));
 
-        ResourceSearchResponse response = resourceQueryService.search(new ResourceSearchRequest("동시성", null), VISITOR);
+        ResourceSearchResponse response = exploreSearchService.search(new ResourceSearchRequest("동시성", null), VISITOR);
 
         assertThat(response.blogs().items()).hasSize(limit + 1);
         assertThat(ids(response.blogs().items())).endsWith(100L - limit, 500L);
@@ -254,7 +254,7 @@ class ResourceQueryServiceSearchTest {
     void recordsKeywordNamingProject() {
         given(projectNameFinder.findNamed("Rilog")).willReturn(List.of(new MatchedProject(7L, "Rilog.", "rilog")));
 
-        resourceQueryService.search(new ResourceSearchRequest("Rilog", null), VISITOR);
+        exploreSearchService.search(new ResourceSearchRequest("Rilog", null), VISITOR);
 
         verify(searchKeywordService).record(SearchKeyword.from("rilog"), VISITOR);
     }
@@ -267,7 +267,7 @@ class ResourceQueryServiceSearchTest {
                 hit(1, "blog-post"))));
         given(resourceCardQueryRepository.findByIds(List.of(1L))).willReturn(List.of(card(1, "blog-post")));
 
-        ResourceSearchResponse response = resourceQueryService.search(new ResourceSearchRequest("동시성", null), VISITOR);
+        ResourceSearchResponse response = exploreSearchService.search(new ResourceSearchRequest("동시성", null), VISITOR);
 
         assertThat(response.matchedProjects()).isEmpty();
         assertThat(ids(response.blogs().items())).containsExactly(1L);
