@@ -296,13 +296,12 @@ class JdbcResourceSearchRepositoryIntegrationTest {
     @Test
     void 조회를_마치면_같은_트랜잭션의_탐색_설정을_되돌린다() {
         fixture.intro(fixture.document(ResourceTrack.BE), vector(1, 0));
+        // 기본값은 pgvector 버전마다 달라(1.0.0에서 hnsw.iterative_scan이 off에서 strict_order로 바뀜) 조회 전 값과 견준다.
+        List<String> before = searchSettings();
 
         search(null, 10);
 
-        assertThat(setting("hnsw.ef_search")).isEqualTo("40");
-        assertThat(setting("hnsw.iterative_scan")).isEqualTo("off");
-        assertThat(setting("enable_sort")).isEqualTo("on");
-        assertThat(setting("jit")).isEqualTo("on");
+        assertThat(searchSettings()).isEqualTo(before);
     }
 
     @Test
@@ -359,6 +358,10 @@ class JdbcResourceSearchRepositoryIntegrationTest {
             values[index] = random.nextFloat() - 0.5f;
         }
         return values;
+    }
+
+    private List<String> searchSettings() {
+        return List.of(setting("hnsw.ef_search"), setting("hnsw.iterative_scan"), setting("enable_sort"), setting("jit"));
     }
 
     private String setting(String name) {
