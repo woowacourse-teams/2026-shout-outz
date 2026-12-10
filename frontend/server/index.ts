@@ -9,6 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { getPreloadFiles, loadBuildAssets } from '../ssg/assets';
 import { resolveHtmlPath } from '../ssg/paths';
 import { createPathRouter } from '../ssg/routes';
+import { setRequestTimeout } from '../src/utils/http';
 import { renderStreamingPage } from './render';
 
 // 이 파일은 webpack이 .build/server.cjs로 번들해 실행하므로, 경로는 번들 위치(.build/) 기준입니다.
@@ -16,6 +17,12 @@ import { renderStreamingPage } from './render';
 const DIST_DIR = process.env.DIST_DIR ?? fileURLToPath(new URL('../dist/', import.meta.url));
 const CSR_SHELL_PATH = path.join(DIST_DIR, 'index.html');
 const PORT = Number(process.env.PORT ?? 3000);
+
+// 서버 렌더 중 API가 늦으면 HTML 응답 전체가 같이 늦어집니다. 3초 안에 받지 못하면 실패로 보고,
+// 서버 렌더 전에 받는 데이터(ssrQueries)는 아래 SSG·CSR 셸로, 서버 렌더 중 받는 데이터는 브라우저 렌더로 넘깁니다.
+// SSG 빌드(ssg/generate.ts)와 브라우저는 이 값을 쓰지 않아 기본값 그대로입니다.
+const SSR_API_TIMEOUT_MS = 3_000;
+setRequestTimeout(SSR_API_TIMEOUT_MS);
 
 if (!existsSync(CSR_SHELL_PATH)) {
   throw new Error(`${CSR_SHELL_PATH}가 없습니다. npm run build로 먼저 빌드하세요.`);
