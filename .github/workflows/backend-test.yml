@@ -42,7 +42,7 @@ jobs:
     services:
       # backend/src/test/resources/application-test.yml 접속 정보(localhost:5432, shoutoutz/localdev)와 맞춘다.
       postgres:
-        image: pgvector/pgvector:pg17-trixie
+        image: pgvector/pgvector:0.8.2-pg17-trixie
         env:
           POSTGRES_DB: shoutoutz
           POSTGRES_USER: shoutoutz
