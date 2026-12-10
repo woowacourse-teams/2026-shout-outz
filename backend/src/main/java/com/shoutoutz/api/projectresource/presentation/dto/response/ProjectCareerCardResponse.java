@@ -1,8 +1,8 @@
 package com.shoutoutz.api.projectresource.presentation.dto.response;
 
 import com.shoutoutz.api.projectresource.domain.CareerCard;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceCard;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceCardImages;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardImages;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceCardResponse;
 import java.util.List;
 

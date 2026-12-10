@@ -17,7 +17,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.epages.restdocs.apispec.ResourceSnippetParameters;
 import com.epages.restdocs.apispec.Schema;
 import com.epages.restdocs.apispec.SimpleType;
-import com.shoutoutz.api.resourcesearch.application.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.explore.ExploreSearchService;
+import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceQueryService;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceRecentRequest;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSection;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceCardResponse;
@@ -41,7 +43,13 @@ class ResourceHttpApiRecentTest {
     private MockMvc mockMvc;
 
     @MockitoBean
+    private ExploreSearchService exploreSearchService;
+
+    @MockitoBean
     private ResourceQueryService resourceQueryService;
+
+    @MockitoBean
+    private SearchKeywordService searchKeywordService;
 
     @Test
     @DisplayName("최근 블로그를 팀마다 하나씩 최신순으로 준다")
