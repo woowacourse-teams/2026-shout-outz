@@ -19,6 +19,8 @@ spring:
 # 장기 보관은 CloudWatch가 맡으므로, 서버에는 디스크를 압박하지 않을 만큼만 보관한다.
 logging:
   file:
+    # 기본값일 뿐이다. 서버에서는 배포 설정(deploy/colors/*.env)의 LOGGING_FILE_NAME이 색마다
+    # app-blue.log, app-green.log로 덮고, CloudWatch Agent도 그 두 파일만 수집한다.
     name: /var/log/shout-outz/app.log
   logback:
     rollingpolicy:
@@ -26,8 +28,9 @@ logging:
       max-history: 7
       total-size-cap: 200MB
 
-# Actuator는 서비스 포트와 분리해 루프백에만 연다. nginx는 8080만 넘기므로 외부에서 지표에 닿을 수 없다.
-# 보안 그룹은 공용이라 수정할 수 없으므로, address를 빠뜨리면 8081이 모든 인터페이스에 열린다.
+# Actuator는 서비스 포트와 분리해 루프백에만 연다. nginx는 서비스 포트(블루 8080, 그린 8082)만 넘기므로 외부에서 지표에 닿을 수 없다.
+# 보안 그룹은 공용이라 수정할 수 없으므로, address를 빠뜨리면 관리 포트가 모든 인터페이스에 열린다.
+# 포트 값은 블루 기준이며, 그린은 배포 설정(deploy/colors/green.env)의 MANAGEMENT_SERVER_PORT로 8083을 쓴다.
 management:
   server:
     port: 8081
