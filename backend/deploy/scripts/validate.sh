@@ -11,7 +11,8 @@ source "${SCRIPT_DIR}/color.sh"
 # nginx reload 직후에도 옛 nginx 작업자가 옛 앱으로 보낸 요청이 남아 있을 수 있어, 잠시 기다린 뒤 옛 앱을 끈다.
 : "${DRAIN_WAIT_SECONDS:=5}"
 # DB를 거치는 가벼운 공개 API. health만 UP이고 실제 요청을 못 받는 경우를 걸러 낸다.
-readonly SMOKE_PATH="/api/v1/resources/recent"
+# kind는 필수 값이라 빠지면 400이 나 확인이 늘 실패한다.
+readonly SMOKE_PATH="/api/v1/resources/recent?kind=BLOG"
 
 log() {
   printf '[validate] %s\n' "$*"

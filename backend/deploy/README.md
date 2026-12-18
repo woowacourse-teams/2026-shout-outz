@@ -55,7 +55,7 @@ deploy/
 | Install | (CodeDeploy) | jar를 `/opt/shout-outz/release`에, 템플릿 유닛과 색별 설정을 제자리에 둔다. |
 | AfterInstall | `after_install.sh` | 파일 권한을 맞추고 `daemon-reload` 한다. |
 | ApplicationStart | `start.sh` | 쉬는 색 폴더에 jar를 복사하고 그 색의 서비스를 시작한다. 쉬는 색에 지난 배포가 남긴 앱이 있으면 먼저 끈다. |
-| ValidateService | `validate.sh` | 새 앱의 health가 UP이고 `/api/v1/resources/recent`가 200인지 최대 180초 확인한다. nginx 설정에 include와 proxy_pass가 있는지 확인한 뒤 upstream 파일을 새 색으로 바꾸고 `nginx -t`, reload 한다. 새 색은 부팅 시 자동 시작, 옛 색은 해제하고, 5초 뒤 옛 앱을 graceful로 끈다. |
+| ValidateService | `validate.sh` | 새 앱의 health가 UP이고 `/api/v1/resources/recent?kind=BLOG`가 200인지 최대 180초 확인한다. nginx 설정에 include와 proxy_pass가 있는지 확인한 뒤 upstream 파일을 새 색으로 바꾸고 `nginx -t`, reload 한다. 새 색은 부팅 시 자동 시작, 옛 색은 해제하고, 5초 뒤 옛 앱을 graceful로 끈다. |
 
 - **실패하면:** 전환 전에 확인이 실패하거나 예상하지 못한 오류가 나면 새 앱만 끄고 배포를 실패로 끝낸다. upstream 파일은 그대로라 기존 앱이 계속 요청을 받는다. 이어서 CodeDeploy 자동 롤백(아래 [CodeDeploy](#codedeploy))이 직전 리비전을 다시 배포하는데, 이 배포도 같은 방식으로 쉬는 색에 앱을 띄우고 전환하므로 요청은 끊기지 않는다. upstream 파일을 알아볼 수 없으면 아무 앱도 끄지 않고 멈춘다.
 - **전환 뒤 실패:** 요청이 이미 새 앱으로 넘어간 뒤의 실패(자동 시작 설정, 옛 앱 종료)는 경고만 남기고 배포를 성공으로 끝낸다. 실패로 끝내면 CodeDeploy가 옛 리비전을 다시 깔아 오히려 꼬인다.
@@ -321,11 +321,11 @@ appspec.yml
 
 ## 배포 검증과 로그
 
-CodeDeploy의 `ValidateService` 단계는 최대 180초 동안 새 앱의 관리 포트 health가 `UP`이고 서비스 포트의 `/api/v1/resources/recent`가 200인지 확인한다. 그린이면 다음과 같다(블루는 8081, 8080).
+CodeDeploy의 `ValidateService` 단계는 최대 180초 동안 새 앱의 관리 포트 health가 `UP`이고 서비스 포트의 `/api/v1/resources/recent?kind=BLOG`가 200인지 확인한다. 그린이면 다음과 같다(블루는 8081, 8080).
 
 ```text
 http://127.0.0.1:8083/actuator/health
-http://127.0.0.1:8082/api/v1/resources/recent
+http://127.0.0.1:8082/api/v1/resources/recent?kind=BLOG
 ```
 
 먼저 지금 어느 쪽이 요청을 받는지 확인한다.
