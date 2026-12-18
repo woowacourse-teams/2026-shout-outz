@@ -2,10 +2,14 @@ version: 0.0
 os: linux
 
 files:
+  # 받아 둔 jar는 바로 실행하지 않는다. start.sh가 새 앱을 띄울 색의 폴더로 복사한 뒤 실행한다.
+  # 돌고 있는 앱의 jar를 덮어쓰면 그 앱이 클래스를 읽다가 깨질 수 있기 때문이다.
   - source: /app.jar
-    destination: /opt/shout-outz/app
-  - source: /deploy/shout-outz-backend.service
+    destination: /opt/shout-outz/release
+  - source: /deploy/shout-outz-backend@.service
     destination: /etc/systemd/system
+  - source: /deploy/colors
+    destination: /opt/shout-outz/colors
 
 file_exists_behavior: OVERWRITE
 

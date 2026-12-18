@@ -1,5 +1,7 @@
+# 블루·그린 두 벌을 같은 유닛으로 띄운다. %i는 색 이름(blue, green)이다.
+# 예: systemctl start shout-outz-backend@green
 [Unit]
-Description=Shout-outz Backend API
+Description=Shout-outz Backend API (%i)
 Wants=network-online.target
 After=network-online.target
 
@@ -7,9 +9,11 @@ After=network-online.target
 Type=simple
 User=shoutoutz
 Group=shoutoutz
-WorkingDirectory=/opt/shout-outz/app
+WorkingDirectory=/opt/shout-outz/%i
 EnvironmentFile=/opt/shout-outz/shout-outz.env
-ExecStart=/usr/bin/java -Xmx320m -XX:MaxMetaspaceSize=256m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -jar /opt/shout-outz/app/app.jar
+# 색마다 다른 값(포트, 로그 파일)만 담는다. 공통 파일보다 뒤에 읽어 같은 키가 있으면 이 값이 쓰인다.
+EnvironmentFile=/opt/shout-outz/colors/%i.env
+ExecStart=/usr/bin/java -Xmx320m -XX:MaxMetaspaceSize=256m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -jar /opt/shout-outz/%i/app.jar
 SuccessExitStatus=143
 Restart=on-failure
 RestartSec=5
@@ -23,7 +27,7 @@ PrivateTmp=true
 ProtectHome=true
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=shout-outz-backend
+SyslogIdentifier=shout-outz-backend-%i
 
 [Install]
 WantedBy=multi-user.target
