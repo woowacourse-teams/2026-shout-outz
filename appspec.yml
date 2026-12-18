@@ -29,12 +29,14 @@ hooks:
       timeout: 60
       runas: root
 
+  # 지난 배포가 남긴 쉬는 쪽 앱을 끄는 데 최대 180초(TimeoutStopSec)가 걸릴 수 있다.
   ApplicationStart:
     - location: deploy/scripts/start.sh
-      timeout: 60
+      timeout: 240
       runas: root
 
+  # 새 앱 준비 대기(최대 180초) + nginx 전환 + 옛 앱 종료(최대 180초)를 모두 담는다.
   ValidateService:
     - location: deploy/scripts/validate.sh
-      timeout: 210
+      timeout: 420
       runas: root
