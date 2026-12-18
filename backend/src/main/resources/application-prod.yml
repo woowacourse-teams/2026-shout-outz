@@ -4,6 +4,10 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
+  # 배포 때 옛 앱은 nginx가 새 앱으로 넘어간 뒤 꺼진다. 끄기 전에 받아 둔 요청은 끝까지 처리하고 응답한다.
+  # nginx가 응답을 기다리는 최대 시간(proxy_read_timeout 60s)과 맞춰, nginx가 기다려 줄 요청은 앱도 끝까지 처리한다.
+  lifecycle:
+    timeout-per-shutdown-phase: 60s
 # Spring Boot의 기본 에러 응답에 민감한 정보를 포함하지 않도록 설정
   web:
     error:
@@ -38,6 +42,8 @@ visitor:
   cookie-same-site: ${SESSION_COOKIE_SAME_SITE:None}
 
 server:
+  # 종료 신호를 받으면 새 요청은 받지 않고, 처리 중인 요청을 마친 뒤 내려간다. 기다리는 시간은 spring.lifecycle 값을 따른다.
+  shutdown: graceful
   # 외부 요청은 nginx가 받으므로, 애플리케이션은 루프백에만 열어 직접 접근을 막는다.
   address: 127.0.0.1
   # 프록시가 전달하는 X-Forwarded-* 헤더를 신뢰해 원래 요청의 스킴과 호스트를 인식한다.

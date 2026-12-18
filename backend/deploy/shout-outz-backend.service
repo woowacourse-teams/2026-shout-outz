@@ -13,7 +13,10 @@ ExecStart=/usr/bin/java -Xmx320m -XX:MaxMetaspaceSize=256m -XX:+UseSerialGC -XX:
 SuccessExitStatus=143
 Restart=on-failure
 RestartSec=5
-TimeoutStopSec=30
+# 앱의 종료 대기는 단계마다 차례로 더해진다(실행기 정지 최대 60초, 요청 처리 최대 60초, 이미지 처리 30초,
+# 역량 매칭·SQS 각 5초 → 최대 약 160초). 이를 다 기다린 뒤에도 남도록 잡는다.
+# 이보다 짧으면 systemd가 처리 중인 작업을 강제로 끊는다.
+TimeoutStopSec=180
 UMask=0027
 NoNewPrivileges=true
 PrivateTmp=true
