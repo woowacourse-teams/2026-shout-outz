@@ -195,7 +195,7 @@ SQS poller는 한 번에 가져온 메시지를 순서대로 처리한다. 기�
 - 최대 생성 시도 후에는 SQS redrive 정책에 따라 DLQ로 이동하고, DLQ poller가 DB에 `FAILED`와 `MAX_RETRIES_EXCEEDED`를 기록한 뒤 메시지를 삭제한다. 따라서 DLQ가 비어 있어도 실패한 작업은 DB에 남을 수 있다.
 - SQS가 활성화되면 애플리케이션은 설정한 제공자들의 제한 시간 합이 작업 선점 시간 180초와 설정한 SQS visibility timeout보다 짧은지 확인한다. 둘 중 하나 이상이면 애플리케이션 기동에 실패한다.
 
-제공자 호출 실패 로그에는 `provider`, `model`, `httpStatus`, `errorCode`, `retryAfterSeconds`, `fallback`이 남는다. `traceId=recommendation-{feedId}-{generation}-{attempts}`로 워커의 실패·성공 로그를 연결할 수 있다. API 키, 질문, 응답 본문과 제공자가 반환한 원문 오류 메시지는 로그에 기록하지 않는다. 이 로그는 `prod` 프로필의 `/var/log/shout-outz/app.log`에 저장되며 CloudWatch Agent를 적용한 환경에서는 기존 앱 로그 그룹으로 수집된다.
+제공자 호출 실패 로그에는 `provider`, `model`, `httpStatus`, `errorCode`, `retryAfterSeconds`, `fallback`이 남는다. `traceId=recommendation-{feedId}-{generation}-{attempts}`로 워커의 실패·성공 로그를 연결할 수 있다. API 키, 질문, 응답 본문과 제공자가 반환한 원문 오류 메시지는 로그에 기록하지 않는다. 이 로그는 서버에서 색별 로그 파일(`/var/log/shout-outz/app-blue.log`, `app-green.log`)에 저장되며 CloudWatch Agent를 적용한 환경에서는 기존 앱 로그 그룹으로 수집된다.
 
 Bedrock 호출마다 `Bedrock 호출 완료. provider, model, inputTokens, outputTokens, stopReason` 로그를 남기고, 같은 값을 `llm.tokens` 카운터(`provider`, `model`, `type=input|output` 태그)로 쌓는다. 예상 요금은 모델별 토큰 수에 단가를 곱해 계산한다(2026-10-22 청구 내역 기준, GPT-6.1 Sol과 Claude Sonnet 5.5 전역 프로필 모두 100만 토큰당 입력 $2.00, 출력 $10.00. 같은 한국어 요청에서 Claude가 토큰을 약 2배 써서 GPT를 기본으로 둔다). 실제 청구 금액은 Bedrock을 제공한 계정의 Cost Explorer에서 확인한다.
 

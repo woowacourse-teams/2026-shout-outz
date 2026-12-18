@@ -25,11 +25,12 @@ phases:
       - |
         BOOT_JAR="$(find backend/build/libs -maxdepth 1 -type f -name 'shout-outz-*.jar' ! -name '*-plain.jar' -print -quit)"
         test -n "$BOOT_JAR"
-        install -d build-artifact/deploy/scripts
+        install -d build-artifact/deploy/scripts build-artifact/deploy/colors
         install -m 0644 "$BOOT_JAR" build-artifact/app.jar
         install -m 0644 appspec.yml build-artifact/appspec.yml
         install -m 0755 backend/deploy/scripts/*.sh build-artifact/deploy/scripts/
-        install -m 0644 backend/deploy/shout-outz-backend.service build-artifact/deploy/shout-outz-backend.service
+        install -m 0644 'backend/deploy/shout-outz-backend@.service' 'build-artifact/deploy/shout-outz-backend@.service'
+        install -m 0644 backend/deploy/colors/*.env build-artifact/deploy/colors/
         ls -lR build-artifact
 
   post_build:

@@ -4,6 +4,10 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
+  # 배포 때 옛 앱은 nginx가 새 앱으로 넘어간 뒤 꺼진다. 끄기 전에 받아 둔 요청은 끝까지 처리하고 응답한다.
+  # nginx가 응답을 기다리는 최대 시간(proxy_read_timeout 60s)과 맞춰, nginx가 기다려 줄 요청은 앱도 끝까지 처리한다.
+  lifecycle:
+    timeout-per-shutdown-phase: 60s
 # Spring Boot의 기본 에러 응답에 민감한 정보를 포함하지 않도록 설정
   web:
     error:
@@ -15,6 +19,8 @@ spring:
 # 장기 보관은 CloudWatch가 맡으므로, 서버에는 디스크를 압박하지 않을 만큼만 보관한다.
 logging:
   file:
+    # 기본값일 뿐이다. 서버에서는 배포 설정(deploy/colors/*.env)의 LOGGING_FILE_NAME이 색마다
+    # app-blue.log, app-green.log로 덮고, CloudWatch Agent도 그 두 파일만 수집한다.
     name: /var/log/shout-outz/app.log
   logback:
     rollingpolicy:
@@ -22,8 +28,9 @@ logging:
       max-history: 7
       total-size-cap: 200MB
 
-# Actuator는 서비스 포트와 분리해 루프백에만 연다. nginx는 8080만 넘기므로 외부에서 지표에 닿을 수 없다.
-# 보안 그룹은 공용이라 수정할 수 없으므로, address를 빠뜨리면 8081이 모든 인터페이스에 열린다.
+# Actuator는 서비스 포트와 분리해 루프백에만 연다. nginx는 서비스 포트(블루 8080, 그린 8082)만 넘기므로 외부에서 지표에 닿을 수 없다.
+# 보안 그룹은 공용이라 수정할 수 없으므로, address를 빠뜨리면 관리 포트가 모든 인터페이스에 열린다.
+# 포트 값은 블루 기준이며, 그린은 배포 설정(deploy/colors/green.env)의 MANAGEMENT_SERVER_PORT로 8083을 쓴다.
 management:
   server:
     port: 8081
@@ -38,6 +45,8 @@ visitor:
   cookie-same-site: ${SESSION_COOKIE_SAME_SITE:None}
 
 server:
+  # 종료 신호를 받으면 새 요청은 받지 않고, 처리 중인 요청을 마친 뒤 내려간다. 기다리는 시간은 spring.lifecycle 값을 따른다.
+  shutdown: graceful
   # 외부 요청은 nginx가 받으므로, 애플리케이션은 루프백에만 열어 직접 접근을 막는다.
   address: 127.0.0.1
   # 프록시가 전달하는 X-Forwarded-* 헤더를 신뢰해 원래 요청의 스킴과 호스트를 인식한다.

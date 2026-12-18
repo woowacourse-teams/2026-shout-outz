@@ -1,0 +1,33 @@
+# 블루·그린 두 벌을 같은 유닛으로 띄운다. %i는 색 이름(blue, green)이다.
+# 예: systemctl start shout-outz-backend@green
+[Unit]
+Description=Shout-outz Backend API (%i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=shoutoutz
+Group=shoutoutz
+WorkingDirectory=/opt/shout-outz/%i
+EnvironmentFile=/opt/shout-outz/shout-outz.env
+# 색마다 다른 값(포트, 로그 파일)만 담는다. 공통 파일보다 뒤에 읽어 같은 키가 있으면 이 값이 쓰인다.
+EnvironmentFile=/opt/shout-outz/colors/%i.env
+ExecStart=/usr/bin/java -Xmx320m -XX:MaxMetaspaceSize=256m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -jar /opt/shout-outz/%i/app.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+# 앱의 종료 대기는 단계마다 차례로 더해진다(실행기 정지 최대 60초, 요청 처리 최대 60초, 이미지 처리 30초,
+# 역량 매칭·SQS 각 5초 → 최대 약 160초). 이를 다 기다린 뒤에도 남도록 잡는다.
+# 이보다 짧으면 systemd가 처리 중인 작업을 강제로 끊는다.
+TimeoutStopSec=180
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=shout-outz-backend-%i
+
+[Install]
+WantedBy=multi-user.target
