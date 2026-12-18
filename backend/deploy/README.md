@@ -10,9 +10,12 @@ GitHub develop
 → CodeBuild 테스트 및 bootJar
 → CodeDeploy
 → EC2 CodeDeploy Agent
-→ systemd 재시작
-→ Actuator 헬스 체크
+→ 쉬는 쪽(블루 또는 그린)에 새 앱 시작
+→ 새 앱 확인 후 nginx 전환
+→ 옛 앱 종료
 ```
+
+자세한 순서는 아래 [블루그린 배포](#블루그린-배포)에 적는다.
 
 CodeBuild가 생성하는 BuildArtifact는 다음 파일을 포함한다.
 
@@ -21,14 +24,91 @@ app.jar
 appspec.yml
 deploy/
 ├── scripts/
-│   ├── preflight.sh        # 사전 검사, stop.sh(앱을 끄기 전)와 before_install.sh가 호출
+│   ├── preflight.sh        # 사전 검사, stop.sh와 before_install.sh가 호출
+│   ├── color.sh            # 블루·그린 판단과 upstream 파일 쓰기, 다른 스크립트가 source로 읽음
 │   ├── before_install.sh
 │   ├── after_install.sh
 │   ├── stop.sh
 │   ├── start.sh
 │   └── validate.sh
-└── shout-outz-backend.service
+├── colors/
+│   ├── blue.env            # 8080 / 8081 / app-blue.log
+│   └── green.env           # 8082 / 8083 / app-green.log
+└── shout-outz-backend@.service
 ```
+
+## 블루그린 배포
+
+서버 한 대 안에서 앱을 두 벌(블루, 그린)로 번갈아 띄운다. 평소에는 한쪽만 떠 있고, 배포하는 동안만 수십 초 동안 둘이 함께 뜬다. 새 앱이 준비된 것을 확인한 뒤 nginx가 요청을 넘기므로, 배포 중에도 요청을 받는 앱이 항상 하나는 있다.
+
+| 색 | 서비스 포트 | 관리 포트 | systemd 서비스 | 로그 파일 |
+|---|---|---|---|---|
+| 블루 | 8080 | 8081 | `shout-outz-backend@blue` | `/var/log/shout-outz/app-blue.log` |
+| 그린 | 8082 | 8083 | `shout-outz-backend@green` | `/var/log/shout-outz/app-green.log` |
+
+지금 요청을 받는 쪽(활성 색)은 `/etc/nginx/shout-outz-upstream.conf`에 적힌 포트로 정한다. 서버의 nginx 설정은 이 파일을 `include`하고 `proxy_pass http://shout_outz_backend;`로 넘긴다.
+
+| 단계 | 스크립트 | 하는 일 |
+|---|---|---|
+| ApplicationStop | `stop.sh` | 사전 검사만 한다. 앱은 끄지 않는다. |
+| BeforeInstall | `before_install.sh` | 폴더(`release`, `colors`, `blue`, `green`)를 만들고 사전 검사를 한다. 블루그린 이전의 단일 서비스가 남아 있으면 끄고 자동 시작을 해제한다. |
+| Install | (CodeDeploy) | jar를 `/opt/shout-outz/release`에, 템플릿 유닛과 색별 설정을 제자리에 둔다. |
+| AfterInstall | `after_install.sh` | 파일 권한을 맞추고 `daemon-reload` 한다. |
+| ApplicationStart | `start.sh` | 쉬는 색 폴더에 jar를 복사하고 그 색의 서비스를 시작한다. 쉬는 색에 지난 배포가 남긴 앱이 있으면 먼저 끈다. |
+| ValidateService | `validate.sh` | 새 앱의 health가 UP이고 `/api/v1/resources/recent`가 200인지 최대 180초 확인한다. nginx 설정에 include와 proxy_pass가 있는지 확인한 뒤 upstream 파일을 새 색으로 바꾸고 `nginx -t`, reload 한다. 새 색은 부팅 시 자동 시작, 옛 색은 해제하고, 5초 뒤 옛 앱을 graceful로 끈다. |
+
+- **실패하면:** 전환 전에 확인이 실패하거나 예상하지 못한 오류가 나면 새 앱만 끄고 배포를 실패로 끝낸다. upstream 파일은 그대로라 기존 앱이 계속 요청을 받는다. 이어서 CodeDeploy 자동 롤백(아래 [CodeDeploy](#codedeploy))이 직전 리비전을 다시 배포하는데, 이 배포도 같은 방식으로 쉬는 색에 앱을 띄우고 전환하므로 요청은 끊기지 않는다. upstream 파일을 알아볼 수 없으면 아무 앱도 끄지 않고 멈춘다.
+- **전환 뒤 실패:** 요청이 이미 새 앱으로 넘어간 뒤의 실패(자동 시작 설정, 옛 앱 종료)는 경고만 남기고 배포를 성공으로 끝낸다. 실패로 끝내면 CodeDeploy가 옛 리비전을 다시 깔아 오히려 꼬인다.
+- **옛 앱 종료:** 처리 중인 요청을 마치고 꺼진다(`server.shutdown: graceful`, 단계마다 최대 60초). 앱의 종료 대기는 최대 약 160초라 `TimeoutStopSec`을 180초로 둔다.
+- **되돌리기:** 블루그린으로 바꾼 뒤에는 옛 리비전(블루그린 이전 커밋)을 다시 배포해 되돌리지 않는다. 옛 스크립트는 upstream 파일을 모르므로, 옛 앱이 뜨더라도 nginx는 계속 지금 색으로 요청을 넘긴다. 되돌린 것처럼 보이지만 요청은 새 코드가 받고 앱만 둘이 뜬다. 되돌릴 때는 revert 커밋을 이 구조로 배포한다.
+- **로그인 세션:** 세션이 앱 메모리에 있어, 전환하는 순간 로그인한 사용자는 다시 로그인해야 한다. 블루그린 이전에도 배포 때마다 같았다.
+
+### 운영 규칙
+
+- **DB 변경은 옛 코드가 읽을 수 있게 한다.** 새 앱이 Flyway로 DB를 바꾸는 동안에도 옛 앱이 요청을 받는다. 테이블이나 칸의 이름을 바꾸거나 지울 때는 '새 것 추가 → 코드 전환 배포 → 다음 배포에서 옛 것 삭제'처럼 두 번에 나눠 배포한다.
+- **정기 작업 시각 전후에는 배포하지 않는다.** 04:10 검색어 보관 이동과 13:15 링크 미리보기 캐시 정리(UTC 04:15)는 잠금이 없어, 두 앱이 겹치는 동안 양쪽에서 함께 돌 수 있다. 06:00 색인 재생성(기본값, `resource.lexical-index.rebuild.cron`)은 앱마다 자기 메모리의 색인을 다시 만드는 작업이라 중복 문제는 없지만, 두 앱이 메모리를 나눠 쓰는 동안 메모리를 더 쓰므로 함께 피한다. 시각은 모두 한국 시간이다.
+- **메모리:** 겹치는 동안 앱 두 개가 메모리를 나눠 쓴다. 부족한 만큼 swap을 쓰며, dev에서 겹치는 동안의 메모리·swap·응답 시간을 잰 뒤 대책을 정한다.
+
+### 서버 수동 작업 (블루그린 첫 배포 전)
+
+**반드시 블루그린 구조의 첫 배포 전에 한다.** 첫 배포 때는 직전 리비전의 `stop.sh`가 옛 앱을 끄므로, 이 작업이 빠져 전환이 멈추면 자동 롤백이 끝날 때까지 서비스가 끊긴다(롤백 뒤 상태는 dev에서 확인한다). dev와 prod 서버에 각각 한다.
+
+1. 첫 upstream 파일을 둔다. 지금 옛 앱이 8080을 쓰므로 블루를 가리킨다. 이 파일은 배포 묶음에 들어가지 않으므로 서버에서 직접 쓴다. 내용은 저장소의 `nginx/shout-outz-upstream.conf`와 같다(배포 스크립트가 쓰는 형식과 같아야 한다).
+
+   ```bash
+   sudo tee /etc/nginx/shout-outz-upstream.conf >/dev/null <<'EOF'
+   # 배포 스크립트(validate.sh)가 덮어쓴다. 직접 고치지 않는다.
+   upstream shout_outz_backend {
+       server 127.0.0.1:8080;
+   }
+   EOF
+   sudo chmod 0644 /etc/nginx/shout-outz-upstream.conf
+   ```
+
+2. 서버의 nginx 사이트 설정에 두 가지를 반영한다. 저장소 사본 `nginx/shout-outz-backend.conf`와 비교하며 고친다.
+   - 파일 맨 위, `server` 블록 밖에 `include /etc/nginx/shout-outz-upstream.conf;`
+   - `location /`의 `proxy_pass http://127.0.0.1:8080;`을 `proxy_pass http://shout_outz_backend;`로
+
+3. 검사 후 반영한다. 요청은 아직 옛 앱(8080)으로 그대로 간다.
+
+   ```bash
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo nginx -T 2>/dev/null | grep -nE "shout-outz-upstream|shout_outz_backend"
+   ```
+
+4. 블루그린 구조를 배포한다. 이 첫 배포에서는 한 번 끊긴다(직전 리비전의 `stop.sh` 때문). 사용자가 적은 시간에 한다. 첫 배포는 쉬는 쪽인 그린(8082)에 뜬다.
+
+5. 첫 배포 직후 CloudWatch Agent 설정을 다시 적용한다(아래 [CloudWatch Agent](#cloudwatch-agent)). 로그 수집 경로가 색별 파일로 바뀐다. prod는 `fetch-config` 전에 `prometheus-prod.yaml`도 다시 설치한다(아래 [앱 지표 (prod)](#앱-지표-prod)). 빠뜨리면 수집 대상이 8081 하나로 남아, 그린(8083)이 받는 동안 앱 지표가 끊긴다.
+
+6. 확인하고 정리한다.
+
+   ```bash
+   cat /etc/nginx/shout-outz-upstream.conf                      # 8082여야 한다
+   systemctl is-active shout-outz-backend@green                 # active
+   ls -l /etc/systemd/system/multi-user.target.wants/ | grep shout   # @green만 있어야 한다
+   sudo rm -f /var/log/shout-outz/app.log /var/log/shout-outz/app.log.*.gz   # 더 쓰는 앱이 없는 옛 로그
+   ```
+
 
 ## 요청 경로와 HTTPS
 
@@ -37,20 +117,20 @@ deploy/
 ```text
 브라우저
 → https://{API 도메인} (nginx 443, TLS 종료)
-→ http://127.0.0.1:8080 (Spring Boot)
+→ http://127.0.0.1:8080 또는 8082 (Spring Boot, 블루 또는 그린)
 ```
 
 인증서는 Let's Encrypt에서 발급받아 nginx가 보유하고 certbot이 90일 주기로 갱신한다. 애플리케이션은 TLS를 다루지 않는다.
 
-애플리케이션은 `application-prod.yml`의 `server.address`로 루프백에만 바인딩한다. 보안 그룹 `project-public`을 여러 팀이 공유해 8080 인바운드 규칙을 수정할 수 없으므로 외부 접근 차단을 이 바인딩으로 처리한 것이다. 따라서 nginx는 선택이 아니라 필수 구성 요소이며, nginx가 없으면 애플리케이션이 정상 기동해도 외부에서 접근할 수 없다.
+애플리케이션은 `application-prod.yml`의 `server.address`로 루프백에만 바인딩한다. 보안 그룹 `project-public`을 여러 팀이 공유해 서비스·관리 포트(8080~8083) 인바운드 규칙을 수정할 수 없으므로 외부 접근 차단을 이 바인딩으로 처리한 것이다. 따라서 nginx는 선택이 아니라 필수 구성 요소이며, nginx가 없으면 애플리케이션이 정상 기동해도 외부에서 접근할 수 없다.
 
-Actuator는 서비스 포트와 분리해 `127.0.0.1:8081`에만 연다(`management.server.*`). nginx는 8080만 넘기므로 `/actuator/health`, `/actuator/prometheus`는 외부에서 닿지 않고, 같은 서버의 배포 검증 스크립트와 CloudWatch Agent만 호출한다. 보안 그룹으로 막을 수 없으므로 `management.server.address`를 빠뜨리면 8081이 모든 인터페이스에 열린다. dev와 prod 서버 모두 `prod` 프로필이라 두 서버에 똑같이 적용된다.
+Actuator는 서비스 포트와 분리해 루프백의 관리 포트(블루 8081, 그린 8083)에만 연다(`management.server.*`). nginx는 서비스 포트만 넘기므로 `/actuator/health`, `/actuator/prometheus`는 외부에서 닿지 않고, 같은 서버의 배포 검증 스크립트와 CloudWatch Agent만 호출한다. 보안 그룹으로 막을 수 없으므로 `management.server.address`를 빠뜨리면 관리 포트가 모든 인터페이스에 열린다. dev와 prod 서버 모두 `prod` 프로필이라 두 서버에 똑같이 적용된다.
 
 인증서를 애플리케이션이 아니라 nginx가 들고 있으므로 인증서 수명은 배포 주기와 분리된다. 갱신에 애플리케이션 재시작이 필요하지 않고 배포가 TLS 연결을 끊지 않는다. 같은 이유로 TLS 종료 지점을 이후 ALB로 옮기더라도 애플리케이션 설정은 그대로 쓸 수 있다.
 
-CodeDeploy가 애플리케이션을 재시작하는 동안 nginx는 502를 반환한다. 애플리케이션을 내리는 시점부터 `ValidateService`가 헬스 체크를 통과할 때까지 약 50초가 걸리며, 이 구간의 502는 장애가 아니라 기동 대기로 읽는다. 파이프라인이 성공으로 바뀐 뒤에도 502가 계속되면 배포가 아닌 다른 원인이므로 아래 로그를 확인한다.
+블루그린 배포에서는 배포 중에도 nginx가 502를 반환하지 않는 것이 목표다(dev에서 재 본 뒤 확정한다). 블루그린 구조의 첫 배포는 한 번 끊기므로 예외다(아래 [서버 수동 작업](#서버-수동-작업-블루그린-첫-배포-전)). 그 밖의 배포 시간대에 502가 보이면 장애로 보고 아래 로그를 확인한다.
 
-nginx 설정은 `nginx/shout-outz-backend.conf`에 서버 파일의 사본으로 둔다. 자동으로 반영되지 않으므로 서버에서 설정을 변경하면 저장소 사본도 함께 갱신한다. 443 블록과 리다이렉트의 `# managed by Certbot` 주석 줄은 갱신 때 certbot이 다시 손대므로 직접 수정하지 않는다.
+nginx 설정은 `nginx/shout-outz-backend.conf`에 서버 파일의 사본으로 둔다. 자동으로 반영되지 않으므로 서버에서 설정을 변경하면 저장소 사본도 함께 갱신한다. 요청을 넘길 포트는 이 파일이 아니라 `/etc/nginx/shout-outz-upstream.conf`(사본 `nginx/shout-outz-upstream.conf`)에 있고, 이 파일은 배포 스크립트가 바꾸므로 직접 고치지 않는다. 443 블록과 리다이렉트의 `# managed by Certbot` 주석 줄은 갱신 때 certbot이 다시 손대므로 직접 수정하지 않는다.
 
 ## EC2 사전 준비
 
@@ -74,7 +154,7 @@ sudo /opt/codedeploy-agent/bin/codedeploy-agent --version
 
 DEV 인스턴스는 메모리가 1GB(리눅스가 실제로 사용하는 양은 903MB)이고, OS와 CodeDeploy Agent 등이 그중 절반 가까이를 쓴다. 애플리케이션 몫으로 남는 것은 400MB 남짓이므로 아래를 배포 전에 적용한다. 적용하지 않으면 메모리가 꽉 찼을 때 커널 OOM killer가 메모리를 가장 많이 쓰는 애플리케이션을 강제 종료한다.
 
-먼저 swap을 구성해 메모리가 부족할 때 프로세스가 즉시 종료되지 않도록 한다. swap은 해결책이 아니라 안전망이며, 실제 상한은 `shout-outz-backend.service`의 `-Xmx`로 정한다.
+먼저 swap을 구성해 메모리가 부족할 때 프로세스가 즉시 종료되지 않도록 한다. swap은 해결책이 아니라 안전망이며, 실제 상한은 `shout-outz-backend@.service`의 `-Xmx`로 정한다.
 
 ```bash
 sudo fallocate -l 2G /swapfile
@@ -100,7 +180,7 @@ sudo chmod -x /etc/update-motd.d/50-landscape-sysinfo
 
 `fwupd`는 부팅 시 켜지는 서비스가 아니라 D-Bus 요청으로 기동되므로 `disable`로는 막히지 않는다. 실제로 `disable` 후에도 다시 떠 있는 것이 확인되어 `mask`로 기동 자체를 막는다.
 
-애플리케이션의 힙 상한(`shout-outz-backend.service`의 `-Xmx`)은 위 절차를 적용한 상태를 전제로 계산한 값이다. 현재 `-Xmx320m`은 힙 320MB에 힙 외 영역 약 170MB, OS와 에이전트 약 360MB를 더해 903MB 안에 들어가도록 잡았다. Metaspace는 128MB에서 반복 종료가 발생해 상한을 256MB로 올렸으므로, 힙 외 영역은 170MB보다 커질 수 있다. 힙이 상한까지 차서 903MB를 넘으면 swap이 받치므로 메모리 사용량을 모니터링한다. 메모리 확보 절차를 건너뛰면 OS 몫이 460MB로 늘어 이 값으로도 물리 메모리를 초과하므로, 두 가지는 함께 적용해야 한다.
+애플리케이션의 힙 상한(`shout-outz-backend@.service`의 `-Xmx`)은 위 절차를 적용한 상태를 전제로 계산한 값이다. 현재 `-Xmx320m`은 힙 320MB에 힙 외 영역 약 170MB, OS와 에이전트 약 360MB를 더해 903MB 안에 들어가도록 잡았다. Metaspace는 128MB에서 반복 종료가 발생해 상한을 256MB로 올렸으므로, 힙 외 영역은 170MB보다 커질 수 있다. 힙이 상한까지 차서 903MB를 넘으면 swap이 받치므로 메모리 사용량을 모니터링한다. 메모리 확보 절차를 건너뛰면 OS 몫이 460MB로 늘어 이 값으로도 물리 메모리를 초과하므로, 두 가지는 함께 적용해야 한다.
 
 인스턴스 사양을 변경하면 `-Xmx`도 함께 조정한다. 비율 방식(`-XX:MaxRAMPercentage`)과 달리 절대값은 사양 변경을 자동으로 따라가지 않으므로, 메모리를 늘려도 애플리케이션은 기존 상한을 유지한다.
 
@@ -123,9 +203,9 @@ sudo chmod 0600 /opt/shout-outz/shout-outz.env
 
 | 대상 | 보내는 곳 |
 |------|----------|
-| `/var/log/shout-outz/app.log` | 로그 그룹 `/shout-outz/dev/app`, `/shout-outz/prod/app` (30일 보관) |
+| `/var/log/shout-outz/app-blue.log`, `app-green.log` | 로그 그룹 `/shout-outz/dev/app`, `/shout-outz/prod/app` (30일 보관). 로그 스트림은 `{instance_id}-blue`, `{instance_id}-green` |
 | `mem_used_percent`, `swap_used_percent`, `disk_used_percent` | 지표 네임스페이스 `ShoutOutz` |
-| (prod만) `127.0.0.1:8081/actuator/prometheus`의 API 요청·히카리 풀·LLM 토큰 지표 | 로그 그룹 `/shout-outz/prod/prometheus`를 거쳐 지표 네임스페이스 `ShoutOutz` |
+| (prod만) `127.0.0.1:8081`, `127.0.0.1:8083`의 `/actuator/prometheus` API 요청·히카리 풀·LLM 토큰 지표 | 로그 그룹 `/shout-outz/prod/prometheus`를 거쳐 지표 네임스페이스 `ShoutOutz` |
 
 공용 AWS 계정이라 기본 네임스페이스 `CWAgent`는 다른 팀 지표와 섞이므로 `ShoutOutz`로 분리한다. 시스템 지표(mem·swap·disk)에는 `InstanceId`가 붙어 dev와 prod 서버가 구분되고, 아래 앱 지표는 `env` 차원으로 구분된다. `multi_line_start_pattern`은 날짜로 시작하는 줄을 로그 한 건의 시작으로 보아, 스택트레이스를 한 건으로 묶는다.
 
@@ -158,7 +238,7 @@ sudo grep -iE "error|denied" /opt/aws/amazon-cloudwatch-agent/logs/amazon-cloudw
 
 #### 앱 지표 (prod)
 
-Agent가 1분마다 `127.0.0.1:8081/actuator/prometheus`를 읽어 EMF 로그로 보내고, CloudWatch가 이를 지표로 바꾼다. 수집 대상은 `cloudwatch/prometheus-prod.yaml`, 지표 변환은 `cloudwatch-agent-prod.json`의 `metric_declaration`이 정한다.
+Agent가 1분마다 블루(8081)와 그린(8083)의 `/actuator/prometheus`를 읽어 EMF 로그로 보내고, CloudWatch가 이를 지표로 바꾼다. 수집 대상은 `cloudwatch/prometheus-prod.yaml`, 지표 변환은 `cloudwatch-agent-prod.json`의 `metric_declaration`이 정한다.
 
 | 지표 | 의미 | 볼 통계 |
 |------|------|--------|
@@ -171,7 +251,7 @@ Agent가 1분마다 `127.0.0.1:8081/actuator/prometheus`를 읽어 EMF 로그로
 
 차원은 `env` 하나다(`llm_tokens_total`만 요금 계산을 위해 `env`, `model`, `type`, 모델 2개 × 2종류 = 4개 조합). 커스텀 지표는 차원 조합마다 과금되므로 uri·method·status로 나누지 않고 전체 합산만 보낸다. API별 분석은 아래 [요청 로그 분석](#요청-로그-분석-logs-insights)으로 한다. 수집 단계(`metric_relabel_configs`)에서 위 지표 외에는 버리므로 JVM 등 나머지 지표는 로그로도 쌓이지 않는다.
 
-애플리케이션이 8081을 연 상태로 배포된 뒤 적용한다. 위 설치 절차의 `fetch-config` 전에 수집 설정 파일을 같은 디렉터리에 둔다.
+평소엔 한쪽만 떠 있어 다른 쪽은 수집에 실패하고 건너뛴다. 애플리케이션이 관리 포트를 연 상태로 배포된 뒤 적용한다. 위 설치 절차의 `fetch-config` 전에 수집 설정 파일을 같은 디렉터리에 둔다.
 
 ```bash
 sudo install -m 0644 prometheus-prod.yaml /opt/aws/amazon-cloudwatch-agent/etc/prometheus.yaml
@@ -182,13 +262,15 @@ sudo install -m 0644 prometheus-prod.yaml /opt/aws/amazon-cloudwatch-agent/etc/p
 적용 후 다음을 확인한다.
 
 ```bash
-curl -s http://127.0.0.1:8081/actuator/prometheus | grep -E "^(http_server_requests|hikaricp_connections|llm_tokens)" | head
-sudo ss -tlnp | grep 8081    # 127.0.0.1:8081 이어야 한다. 0.0.0.0 이나 * 이면 address 설정이 빠진 것이다
+PORT=8081    # 활성 색의 관리 포트. 그린이면 8083
+curl -s http://127.0.0.1:${PORT}/actuator/prometheus | grep -E "^(http_server_requests|hikaricp_connections|llm_tokens)" | head
+sudo ss -tlnp | grep -E "808[0-3]"    # 모두 127.0.0.1 이어야 한다. 0.0.0.0 이나 * 이면 address 설정이 빠진 것이다
 ```
 
 - 콘솔 지표 `ShoutOutz` 네임스페이스에 위 6개 지표가 `env=prod` 차원으로 보이는지 본다. `llm_tokens_total`은 질문이 등록돼 추천이 한 번 생성된 뒤에 `env`, `model`, `type` 차원으로 나타난다.
 - 같은 시간대의 `http_server_requests_seconds_count` Sum이 요청 로그의 요청 수와 비슷한지 비교한다. Agent가 uri별로 나뉜 값을 `env` 하나로 합치는 방식은 문서에 명시되어 있지 않으므로 처음 적용할 때 한 번 확인한다.
-- 외부에서 `curl --max-time 5 http://{EIP}:8081/actuator/health`가 타임아웃되는지 본다.
+- 외부에서 `curl --max-time 5 http://{EIP}:8081/actuator/health`(그린이면 8083)가 타임아웃되는지 본다.
+- 블루그린으로 바꾼 뒤 처음 적용했다면, 두 앱이 겹친 배포 시간대에도 count Sum과 요청 로그 수가 비슷한지 한 번 비교한다.
 
 ## AWS 구성
 
@@ -239,40 +321,49 @@ appspec.yml
 
 ## 배포 검증과 로그
 
-CodeDeploy의 `ValidateService` 단계는 최대 180초 동안 다음 엔드포인트가 `UP`인지 확인한다. Actuator가 관리 포트로 분리되어 있으므로 8080이 아니라 8081이다.
+CodeDeploy의 `ValidateService` 단계는 최대 180초 동안 새 앱의 관리 포트 health가 `UP`이고 서비스 포트의 `/api/v1/resources/recent`가 200인지 확인한다. 그린이면 다음과 같다(블루는 8081, 8080).
 
 ```text
-http://127.0.0.1:8081/actuator/health
+http://127.0.0.1:8083/actuator/health
+http://127.0.0.1:8082/api/v1/resources/recent
 ```
 
-EC2에서 애플리케이션 로그를 확인한다.
+먼저 지금 어느 쪽이 요청을 받는지 확인한다.
 
 ```bash
-sudo systemctl status shout-outz-backend --no-pager
-sudo journalctl -u shout-outz-backend -n 200 --no-pager
+cat /etc/nginx/shout-outz-upstream.conf      # 8080이면 블루, 8082이면 그린
+systemctl list-units 'shout-outz-backend@*' --no-pager
 ```
 
-같은 로그가 파일에도 남는다. `prod` 프로필의 `logging.file.name`이 경로를 정하고, 폴더는 `before_install.sh`가 서비스 사용자 소유로 만든다.
+EC2에서 애플리케이션 로그를 확인한다(`COLOR`에 `blue` 또는 `green`).
 
 ```bash
-sudo tail -n 200 /var/log/shout-outz/app.log
+COLOR=blue
+sudo systemctl status shout-outz-backend@${COLOR} --no-pager
+sudo journalctl -u shout-outz-backend@${COLOR} -n 200 --no-pager
 ```
 
-`app.log`가 10MB를 넘거나 날짜가 바뀌면 `app.log.{날짜}.{번호}.gz`로 압축해 떼어 내고, 7일이 지나거나 합계가 200MB를 넘으면 오래된 것부터 지운다. 장기 보관은 CloudWatch가 맡는다.
+같은 로그가 파일에도 남는다. 경로는 색별 설정(`colors/*.env`)의 `LOGGING_FILE_NAME`이 정하고(`application-prod.yml`의 `logging.file.name`은 기본값일 뿐이다), 폴더는 `before_install.sh`가 서비스 사용자 소유로 만든다.
 
-- CloudWatch Agent 설정의 수집 경로는 `logging.file.name`과 같아야 한다. 한쪽을 바꾸면 다른 쪽도 함께 바꾼다.
+```bash
+sudo tail -n 200 /var/log/shout-outz/app-${COLOR}.log
+```
+
+로그 파일이 10MB를 넘거나 날짜가 바뀌면 `app-{색}.log.{날짜}.{번호}.gz`로 압축해 떼어 내고, 7일이 지나거나 색마다 합계가 200MB를 넘으면 오래된 것부터 지운다. 두 색을 합치면 최대 약 420MB다. 장기 보관은 CloudWatch가 맡는다.
+
+- CloudWatch Agent 설정의 수집 경로는 색별 설정의 `LOGGING_FILE_NAME`과 같아야 한다. 한쪽을 바꾸면 다른 쪽도 함께 바꾼다.
 - 폴더와 파일은 `shoutoutz` 소유이고 그룹 외에는 읽을 수 없다. CloudWatch Agent를 root가 아닌 사용자(`cwagent` 등)로 실행하면 그 사용자를 `shoutoutz` 그룹에 추가한다.
-- `shout-outz-backend.service`에 `ProtectSystem=strict`를 추가하면 `/var/log`가 읽기 전용이 되어 로그 파일을 쓰지 못한다. 이때는 `ReadWritePaths=/var/log/shout-outz`를 함께 추가한다.
+- `shout-outz-backend@.service`에 `ProtectSystem=strict`를 추가하면 `/var/log`가 읽기 전용이 되어 로그 파일을 쓰지 못한다. 이때는 `ReadWritePaths=/var/log/shout-outz`를 함께 추가한다.
 
 애플리케이션이 예고 없이 재시작했다면 메모리 부족으로 강제 종료되었는지 확인한다.
 
 ```bash
-sudo journalctl -u shout-outz-backend --no-pager | grep -iE "oom|killed"
-systemctl show shout-outz-backend -p NRestarts -p ExecMainStartTimestamp
+sudo journalctl -u shout-outz-backend@${COLOR} --no-pager | grep -iE "oom|killed"
+systemctl show shout-outz-backend@${COLOR} -p NRestarts -p ExecMainStartTimestamp
 free -m
 ```
 
-`oom-kill`이나 `status=9/KILL`이 보이면 커널이 프로세스를 종료한 것이다. 위 메모리 확보 절차와 `shout-outz-backend.service`의 힙 상한을 함께 점검한다.
+`oom-kill`이나 `status=9/KILL`이 보이면 커널이 프로세스를 종료한 것이다. 위 메모리 확보 절차와 `shout-outz-backend@.service`의 힙 상한을 함께 점검한다. 배포 시간대에 일어났다면 두 앱이 겹치며 메모리가 모자랐을 수 있다.
 
 CodeDeploy Agent 로그를 확인한다.
 
@@ -286,7 +377,7 @@ sudo journalctl -u codedeploy-agent -n 200 --no-pager
 `.sql.conf`에 `executeInTransaction=false`를 둔 마이그레이션(`CREATE INDEX CONCURRENTLY` 등)은 실패해도 자동으로 되돌려지지 않는다. 배포가 실패하고 앱 로그에 Flyway 오류가 보이면 아래 순서로 복구한다.
 
 ```bash
-sudo journalctl -u shout-outz-backend -n 200 --no-pager | grep -i flyway
+sudo journalctl -u 'shout-outz-backend@*' -n 200 --no-pager | grep -i flyway   # 배포가 실패하면 새 앱은 꺼져 있으므로 두 색을 함께 본다
 ```
 
 DB에 접속해 Flyway 기록과 인덱스 상태를 확인한다. 접속 정보는 `/opt/shout-outz/shout-outz.env`에서 읽는다.
