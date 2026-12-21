@@ -9,6 +9,7 @@ import { pipeline } from 'node:stream/promises';
 import { getPreloadFiles, loadBuildAssets } from '../ssg/assets';
 import { resolveHtmlPath } from '../ssg/paths';
 import { createPathRouter } from '../ssg/routes';
+import { toPagePath, toPageUrl } from './page-path';
 import { renderStreamingPage } from './render';
 
 // 이 파일은 webpack이 .build/server.cjs로 번들해 실행하므로, 경로는 번들 위치(.build/) 기준입니다.
@@ -63,7 +64,7 @@ function toWebRequest(req: express.Request, res: express.Response): Request {
     else if (value !== undefined) headers.set(key, value);
   }
 
-  return new Request(new URL(req.originalUrl, `${req.protocol}://${req.get('host')}`), {
+  return new Request(new URL(toPageUrl(req.originalUrl), `${req.protocol}://${req.get('host')}`), {
     headers,
     signal: controller.signal,
   });
@@ -83,7 +84,9 @@ if (process.env.SERVE_STATIC === 'true') {
 }
 
 app.get('/{*path}', async (req, res) => {
-  const matches = matchPage(req.path);
+  // CloudFront를 거쳐 들어온 /mypage/index.html은 /mypage/ 페이지 요청으로 봅니다. (page-path.ts)
+  const pathname = toPagePath(req.path);
+  const matches = matchPage(pathname);
 
   // 라우트 목록에 없는 경로: 오타 주소, 뒤에 세그먼트가 더 붙은 주소, 서버로 잘못 들어온 파일 요청(/main.abc.js)
   // 본문은 CSR 셸을 그대로 줘서 브라우저가 "없는 페이지" 화면을 그리게 하고, 상태 코드만 404로 알립니다.
@@ -133,7 +136,7 @@ app.get('/{*path}', async (req, res) => {
   }
 
   res.setHeader('Cache-Control', 'no-cache');
-  res.sendFile(findPrebuiltHtml(req.path));
+  res.sendFile(findPrebuiltHtml(pathname));
 });
 
 app.listen(PORT, (error) => {
