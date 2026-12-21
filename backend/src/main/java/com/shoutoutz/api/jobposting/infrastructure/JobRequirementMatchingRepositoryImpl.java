@@ -6,7 +6,7 @@ import com.shoutoutz.api.jobposting.application.dto.RequirementRecommendation;
 import com.shoutoutz.api.jobposting.domain.JobRole;
 import com.shoutoutz.api.jobposting.domain.MatchingFailure;
 import com.shoutoutz.api.jobposting.domain.RequirementCategory;
-import com.shoutoutz.api.resourcesearch.infrastructure.JdbcResourceSearchRepository;
+import com.shoutoutz.api.resourcesearch.infrastructure.pgvector.JdbcResourceSearchRepository;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;

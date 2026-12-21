@@ -1,6 +1,6 @@
 services:
   db:
-    image: pgvector/pgvector:pg17-trixie
+    image: pgvector/pgvector:0.8.2-pg17-trixie
     container_name: shoutoutz-db
     environment:
       POSTGRES_DB: shoutoutz

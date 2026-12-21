@@ -22,7 +22,9 @@ import com.epages.restdocs.apispec.Schema;
 import com.epages.restdocs.apispec.SimpleType;
 import com.shoutoutz.api.common.exception.custom.ServiceUnavailableException;
 import com.shoutoutz.api.common.restdocs.RestDocsFields;
-import com.shoutoutz.api.resourcesearch.application.ResourceQueryService;
+import com.shoutoutz.api.resourcesearch.application.explore.ExploreSearchService;
+import com.shoutoutz.api.resourcesearch.application.keyword.SearchKeywordService;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceQueryService;
 import com.shoutoutz.api.resourcesearch.domain.ResourceSearchErrorCode;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceSearchRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.MatchedProjectResponse;
@@ -66,12 +68,18 @@ class ResourceHttpApiSearchTest {
     private MockMvc mockMvc;
 
     @MockitoBean
+    private ExploreSearchService exploreSearchService;
+
+    @MockitoBean
     private ResourceQueryService resourceQueryService;
+
+    @MockitoBean
+    private SearchKeywordService searchKeywordService;
 
     @Test
     @DisplayName("검색어로 자료를 찾으면 블로그, 문서, 테코톡 섹션별 카드를 준다")
     void searchesResources() throws Exception {
-        given(resourceQueryService.search(any(ResourceSearchRequest.class), any(VisitorKey.class)))
+        given(exploreSearchService.search(any(ResourceSearchRequest.class), any(VisitorKey.class)))
                 .willReturn(new ResourceSearchResponse(
                         new ResourceSectionResponse(List.of(new ResourceCardResponse(
                                 101L, "blog-post", "[Database] MySQL(InnoDB) 락(Lock) (2)",
@@ -123,7 +131,7 @@ class ResourceHttpApiSearchTest {
     @Test
     @DisplayName("검색어가 프로젝트 이름과 일치하면 일치한 프로젝트와 그 프로젝트의 자료를 준다")
     void searchesResourcesOfNamedProject() throws Exception {
-        given(resourceQueryService.search(any(ResourceSearchRequest.class), any(VisitorKey.class)))
+        given(exploreSearchService.search(any(ResourceSearchRequest.class), any(VisitorKey.class)))
                 .willReturn(new ResourceSearchResponse(
                         new ResourceSectionResponse(List.of(new ResourceCardResponse(
                                 3490L, "blog-post", "Rilog. 만의 강점은 무엇인가요?",
@@ -153,7 +161,7 @@ class ResourceHttpApiSearchTest {
     @EnumSource(value = ResourceSearchErrorCode.class, names = {"RESOURCE_SEARCH_TIMEOUT", "RESOURCE_SEARCH_BUSY"})
     @DisplayName("검색이 제한 시간을 넘기거나 동시에 처리 중인 검색이 많으면 503을 준다")
     void respondsServiceUnavailableWhenSearchIsLimited(ResourceSearchErrorCode errorCode) throws Exception {
-        given(resourceQueryService.search(any(ResourceSearchRequest.class), any(VisitorKey.class)))
+        given(exploreSearchService.search(any(ResourceSearchRequest.class), any(VisitorKey.class)))
                 .willThrow(new ServiceUnavailableException(errorCode));
 
         mockMvc.perform(get("/api/v1/resources/search")
@@ -181,7 +189,7 @@ class ResourceHttpApiSearchTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
-        verifyNoInteractions(resourceQueryService);
+        verifyNoInteractions(exploreSearchService);
     }
 
     @ParameterizedTest
@@ -194,7 +202,7 @@ class ResourceHttpApiSearchTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
-        verifyNoInteractions(resourceQueryService);
+        verifyNoInteractions(exploreSearchService);
     }
 
     @Test
@@ -206,13 +214,13 @@ class ResourceHttpApiSearchTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
-        verifyNoInteractions(resourceQueryService);
+        verifyNoInteractions(exploreSearchService);
     }
 
     @Test
     @DisplayName("검색어 길이는 앞뒤 공백을 지운 뒤 센다")
     void countsKeywordLengthAfterTrimming() throws Exception {
-        given(resourceQueryService.search(any(ResourceSearchRequest.class), any(VisitorKey.class)))
+        given(exploreSearchService.search(any(ResourceSearchRequest.class), any(VisitorKey.class)))
                 .willReturn(new ResourceSearchResponse(
                         new ResourceSectionResponse(List.of()),
                         new ResourceSectionResponse(List.of()),
@@ -237,7 +245,7 @@ class ResourceHttpApiSearchTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
-        verifyNoInteractions(resourceQueryService);
+        verifyNoInteractions(exploreSearchService);
     }
 
     private List<FieldDescriptor> searchResponseFields() {

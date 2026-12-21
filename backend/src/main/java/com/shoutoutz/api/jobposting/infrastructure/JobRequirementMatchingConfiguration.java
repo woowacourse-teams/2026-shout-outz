@@ -4,7 +4,7 @@ import com.shoutoutz.api.common.embedding.EmbeddingProperties;
 import com.shoutoutz.api.common.llm.LlmProperties;
 import com.shoutoutz.api.common.llm.LlmProvider;
 import com.shoutoutz.api.jobposting.application.JobRequirementMatchingRepository;
-import com.shoutoutz.api.resourcesearch.infrastructure.ResourceSearchProperties;
+import com.shoutoutz.api.resourcesearch.infrastructure.pgvector.ResourceSearchProperties;
 import java.time.Duration;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;

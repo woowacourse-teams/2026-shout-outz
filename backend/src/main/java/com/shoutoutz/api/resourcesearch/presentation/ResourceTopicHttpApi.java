@@ -1,7 +1,7 @@
 package com.shoutoutz.api.resourcesearch.presentation;
 
 import com.shoutoutz.api.common.response.SuccessResponse;
-import com.shoutoutz.api.resourcesearch.application.ResourceTopicQueryService;
+import com.shoutoutz.api.resourcesearch.application.topic.ResourceTopicQueryService;
 import com.shoutoutz.api.resourcesearch.presentation.dto.request.ResourceTopicPopularRequest;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.PopularTopicResponse;
 import com.shoutoutz.api.resourcesearch.presentation.dto.response.ResourceTopicSideResponse;

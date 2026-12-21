@@ -6,7 +6,8 @@ scrape_configs:
     metrics_path: /actuator/prometheus
     sample_limit: 10000
     static_configs:
-      - targets: ["127.0.0.1:8081"]
+      # 블루(8081)와 그린(8083) 관리 포트를 모두 긁는다. 평소엔 한쪽만 떠 있어 다른 쪽은 수집 실패로 건너뛴다.
+      - targets: ["127.0.0.1:8081", "127.0.0.1:8083"]
         labels:
           env: prod
     # 수집 단계에서 필요한 지표만 남긴다. 나머지(JVM, GC, Tomcat 등)는 EMF 로그로도 보내지 않는다.

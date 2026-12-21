@@ -6,7 +6,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.shoutoutz.api.project.domain.ProjectRepository;
 import com.shoutoutz.api.project.domain.PublicProjectName;
-import com.shoutoutz.api.resourcesearch.application.dto.MatchedProject;
+import com.shoutoutz.api.resourcesearch.application.explore.MatchedProject;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,6 @@
 package com.shoutoutz.api.resourcesearch.presentation.dto.response;
 
-import com.shoutoutz.api.resourcesearch.application.dto.PopularTopic;
+import com.shoutoutz.api.resourcesearch.application.topic.PopularTopic;
 
 public record PopularTopicResponse(String topicId, String name, long resourceCount) {
 

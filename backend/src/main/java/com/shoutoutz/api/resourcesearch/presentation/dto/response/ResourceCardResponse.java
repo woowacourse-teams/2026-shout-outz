@@ -1,7 +1,7 @@
 package com.shoutoutz.api.resourcesearch.presentation.dto.response;
 
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceCard;
-import com.shoutoutz.api.resourcesearch.application.dto.ResourceCardImages;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceCard;
+import com.shoutoutz.api.resourcesearch.application.resource.ResourceCardImages;
 import java.time.Instant;
 
 /**
