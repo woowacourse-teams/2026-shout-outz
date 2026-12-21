@@ -1,10 +1,12 @@
-name: Deploy Frontend Artifacts
+name: Deploy Frontend
 
 # [variables]
-# MIRROR_TARGET_REPO=git@github.com:owner/private-repo.git
+# AWS_DEPLOY_ROLE_ARN=arn:aws:iam::<계정>:role/<배포 역할>  (GitHub OIDC로 받는 역할)
+# FRONTEND_BUCKET=<정적 파일과 배포 파일을 올리는 버킷>
+# SSR_INSTANCE_ID=<SSR 서버 EC2 인스턴스 ID>
 #
-# [secrets]
-# PRIVATE_REPO_DEPLOY_KEY=<SSH private key>
+# 배포 역할은 production·development environment에서만 받을 수 있고,
+# 두 environment는 각각 main·develop 브랜치만 쓸 수 있게 저장소 설정에서 제한한다.
 
 on:
   push:
@@ -13,66 +15,65 @@ on:
       - develop
     paths:
       - frontend/**
+      - .github/workflows/frontend-deploy.yml
   workflow_dispatch:
 
-# 배포 키 보호를 위해 PR 이벤트에서는 실행하지 않는다.
+# AWS 권한을 받는 워크플로우라 PR 이벤트에서는 실행하지 않는다.
 
 concurrency:
-  # 같은 소스 브랜치의 이전 실행은 최신 실행으로 대체한다.
+  # 배포 도중 취소되면 S3 파일과 SSR 서버가 서로 다른 커밋으로 남을 수 있어, 앞 실행이 끝날 때까지 기다린다.
   group: frontend-deploy-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
+  id-token: write # GitHub OIDC 토큰으로 AWS 역할을 받는다.
+
+env:
+  AWS_REGION: ap-northeast-2
 
 jobs:
-  build-and-push:
+  deploy:
     # push와 수동 실행만 허용한다. PR 이벤트가 추가되어도 배포하지 않는다.
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     environment:
       name: ${{ github.ref_name == 'main' && 'production' || 'development' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Verify required configuration
+      - name: Resolve deploy target
         env:
-          MIRROR_TARGET_REPO: ${{ vars.MIRROR_TARGET_REPO }}
-          DEPLOY_KEY: ${{ secrets.PRIVATE_REPO_DEPLOY_KEY }}
+          SOURCE_BRANCH: ${{ github.ref_name }}
+          ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          BUCKET: ${{ vars.FRONTEND_BUCKET }}
+          INSTANCE_ID: ${{ vars.SSR_INSTANCE_ID }}
         run: |
           set -euo pipefail
+
+          case "$SOURCE_BRANCH" in
+            main) target=prod ;;
+            develop) target=staging ;;
+            *) echo "::error::지원하지 않는 소스 브랜치: $SOURCE_BRANCH"; exit 1 ;;
+          esac
+
           fail=0
-          check() {
-            if [ -z "$2" ]; then
-              echo "::error::$1 미설정"
+          for name in ROLE_ARN BUCKET INSTANCE_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::저장소 변수가 비어 있습니다: $name"
               fail=1
             fi
-          }
-
-          check vars.MIRROR_TARGET_REPO         "$MIRROR_TARGET_REPO"
-          check secrets.PRIVATE_REPO_DEPLOY_KEY "$DEPLOY_KEY"
+          done
           [ "$fail" -eq 0 ] || exit 1
-          echo "변수 확인 완료"
 
-      - name: Setup and verify SSH key
-        env:
-          DEPLOY_KEY: ${{ secrets.PRIVATE_REPO_DEPLOY_KEY }}
-        run: |
-          set -euo pipefail
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
+          {
+            echo "DEPLOY_TARGET=$target"
+            echo "STATIC_URI=s3://$BUCKET/frontend/$target"
+            echo "ARTIFACT_URI=s3://$BUCKET/deploy/$target/$GITHUB_SHA"
+          } >> "$GITHUB_ENV"
 
-          if ! ssh-keygen -y -f ~/.ssh/id_ed25519 > /dev/null 2>&1; then
-            echo "::error::개인키를 읽을 수 없습니다. gh secret set PRIVATE_REPO_DEPLOY_KEY < ~/.ssh/mirror_key 로 재등록하세요"
-            exit 1
-          fi
-          echo "키 정상"
-
-          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -110,83 +111,108 @@ jobs:
           set -euo pipefail
           test -f dist/index.html || { echo "::error::dist/index.html 없음"; exit 1; }
           test -f .build/server.cjs || { echo "::error::.build/server.cjs 없음"; exit 1; }
+          if [ -n "$(find dist -type l -print -quit)" ]; then
+            echo "::error::dist에 심볼릭 링크가 있습니다"
+            exit 1
+          fi
 
           echo "파일 수: $(find dist -type f | wc -l)"
           du -sh dist
 
-      - name: Push build output to private repo
-        env:
-          TARGET_REPO: ${{ vars.MIRROR_TARGET_REPO }}
-          SOURCE_BRANCH: ${{ github.ref_name }}
-          GIT_SSH_COMMAND: 'ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes'
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # 새 HTML이 아직 없는 파일을 가리키는 순간이 없도록, 정적 파일을 먼저 올리고 HTML·JSON을 마지막에 올린다.
+      # 옛 HTML을 연 사용자가 옛 청크를 받을 수 있게, JS·CSS 등은 지우지 않는다(--delete는 HTML·JSON에만).
+      - name: Upload static files
+        working-directory: frontend
         run: |
           set -euo pipefail
 
-          case "$SOURCE_BRANCH" in
-            main|develop) ;;
-            *) echo "::error::지원하지 않는 소스 브랜치: $SOURCE_BRANCH"; exit 1 ;;
-          esac
+          # 파일 이름에 내용 해시가 붙어(main.1a2b3c4d.js) 내용이 바뀌면 주소도 바뀐다. 1년 동안 다시 묻지 않게 한다.
+          aws s3 sync dist/ "$STATIC_URI/" \
+            --exclude '*' --include '*.js' --include '*.css' \
+            --cache-control 'public, max-age=31536000, immutable' \
+            --no-follow-symlinks --only-show-errors
 
-          git clone --filter=blob:none --branch main "$TARGET_REPO" deploy-repo
-          cd deploy-repo
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 이미지·파비콘 등은 이름이 그대로라, 바꾸면 하루 안에 반영되게 한다.
+          aws s3 sync dist/ "$STATIC_URI/" \
+            --exclude '*.js' --exclude '*.css' --exclude '*.html' --exclude '*.json' --exclude '*.map' \
+            --cache-control 'public, max-age=86400' \
+            --no-follow-symlinks --only-show-errors
 
-          stage_artifact() {
-            # 대상 main에서 artifact/main과 artifact/develop을 독립적으로 관리한다.
-            rm -rf "artifact/$SOURCE_BRANCH"
-            mkdir -p "artifact/$SOURCE_BRANCH"
-            cp -R "$GITHUB_WORKSPACE/frontend/dist/." "artifact/$SOURCE_BRANCH/"
-            git add -A "artifact/$SOURCE_BRANCH"
+          # HTML·JSON은 배포하면 바로 바뀌어야 해서 CloudFront와 브라우저가 매번 새 버전인지 확인하게 한다.
+          aws s3 sync dist/ "$STATIC_URI/" \
+            --exclude '*' --include '*.html' --include '*.json' \
+            --cache-control 'no-cache' \
+            --delete --no-follow-symlinks --only-show-errors
 
-            # SSR 서버 번들. artifact/는 S3에 그대로 올라가므로, 서버 코드가 공개되지 않게 밖에 둔다.
-            rm -rf "server/$SOURCE_BRANCH"
-            mkdir -p "server/$SOURCE_BRANCH"
-            cp "$GITHUB_WORKSPACE/frontend/.build/server.cjs" "server/$SOURCE_BRANCH/"
-            git add -A "server/$SOURCE_BRANCH"
-          }
+      # SSR 서버가 받아 갈 파일. deploy/는 CloudFront 오리진 경로(frontend/) 밖이라 공개되지 않는다.
+      - name: Upload SSR server artifacts
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          tar -czf "$RUNNER_TEMP/dist.tar.gz" -C dist --exclude '*.map' .
+          aws s3 cp "$RUNNER_TEMP/dist.tar.gz" "$ARTIFACT_URI/dist.tar.gz" --only-show-errors
+          aws s3 cp .build/server.cjs "$ARTIFACT_URI/server.cjs" --only-show-errors
+          aws s3 cp deploy/ssr-deploy.sh "$ARTIFACT_URI/ssr-deploy.sh" --only-show-errors
 
-          commit_artifact() {
-            git commit \
-              -m "Deploy $SOURCE_BRANCH ${GITHUB_SHA::7}" \
-              -m "Source: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}"
-          }
+      # EC2에서 배포 스크립트를 실행하고, 끝날 때까지 기다려 결과와 로그를 남긴다.
+      - name: Deploy SSR server
+        env:
+          INSTANCE_ID: ${{ vars.SSR_INSTANCE_ID }}
+        run: |
+          set -euo pipefail
 
-          stage_artifact
+          script="/srv/shout-outz/.ssr-deploy-$DEPLOY_TARGET.sh"
+          commands=$(jq -cn \
+            --arg get "aws s3 cp --region $AWS_REGION --only-show-errors $ARTIFACT_URI/ssr-deploy.sh $script" \
+            --arg run "bash $script $DEPLOY_TARGET $ARTIFACT_URI" \
+            '{commands: [$get, $run]}')
 
-          if git diff --cached --quiet; then
-            echo "변경 사항 없음 — push 생략"
-            exit 0
-          fi
+          command_id=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "frontend $DEPLOY_TARGET ${GITHUB_SHA::7}" \
+            --timeout-seconds 600 \
+            --parameters "$commands" \
+            --query Command.CommandId --output text)
+          echo "SSM 명령: $command_id"
 
-          commit_artifact
-
-          # 동시 배포로 push가 거절되면 최신 대상 main에서 산출물을 다시 반영한다.
-          for attempt in 1 2 3; do
-            if git push origin HEAD:main; then
-              break
-            fi
-
-            if [ "$attempt" -eq 3 ]; then
-              echo "::error::대상 저장소 push에 3회 실패했습니다"
-              exit 1
-            fi
-
-            echo "push 충돌 감지 — 대상 main을 반영한 뒤 재시도합니다 ($attempt/3)"
-            git fetch origin main
-            git reset --hard origin/main
-            stage_artifact
-
-            if git diff --cached --quiet; then
-              echo "동일한 산출물이 이미 배포되어 push를 생략합니다"
-              exit 0
-            fi
-
-            commit_artifact
+          # 명령이 등록되기 전에는 조회가 실패하므로, 끝난 상태가 나올 때까지 5초마다 최대 5분 확인한다.
+          status=Pending
+          for attempt in $(seq 1 60); do
+            sleep 5
+            status=$(aws ssm get-command-invocation \
+              --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in
+              Pending|InProgress|Delayed) ;;
+              *) break ;;
+            esac
           done
 
-          echo "artifact/$SOURCE_BRANCH 배포 완료"
+          aws ssm get-command-invocation \
+            --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text || true
 
-      - name: Cleanup
+          if [ "$status" != Success ]; then
+            echo "::error::SSR 서버 배포 실패 ($status)"
+            exit 1
+          fi
+          echo "ssr-$DEPLOY_TARGET 배포 완료"
+
+      - name: Summary
         if: always()
-        run: rm -f ~/.ssh/id_ed25519
+        run: |
+          {
+            echo '### Deploy Summary'
+            echo ''
+            echo "- **Commit:** ${GITHUB_SHA}"
+            echo "- **Target:** ${DEPLOY_TARGET:-unknown}"
+            echo "- **Static:** ${STATIC_URI:-unknown}"
+            echo "- **Status:** ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
