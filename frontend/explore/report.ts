@@ -59,6 +59,8 @@ export interface Report {
   startedAt: string;
   finishedAt: string;
   commit: string;
+  /** 탐색한 운영 주소와 보낸 요청 수, 막은 요청. 로컬 탐색에는 없다. */
+  live?: { url: string; requests: number; blocked: Record<string, number> };
   /** false면 시간 제한이나 --only 때문에 일부만 봤다는 뜻이다. */
   complete: boolean;
   stats: Record<string, number>;
@@ -72,7 +74,7 @@ export interface Report {
 export function normalizeMessage(message: string) {
   return message
     .replace(/https?:\/\/localhost:\d+/g, '')
-    .replace(/\d+/g, '#')
+    .replace(/(?<!error #\d*)\d+/g, '#') // `Minified React error #418`의 번호는 에러 종류라 남긴다.
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 300);
@@ -176,7 +178,9 @@ export function toMarkdown(report: Report) {
     '',
     `- 문제 ${findings.length}건 (새로 나온 것 ${newCount}건, 사라진 것 ${resolved.length}건)`,
     `- 화면 ${stats.screens}개, 동작 ${stats.actions}번, ${Math.round((stats.seconds ?? 0) / 60)}분`,
-    `- 커밋 ${report.commit}`,
+    report.live
+      ? `- 대상 ${report.live.url} (요청 ${report.live.requests}번)`
+      : `- 커밋 ${report.commit}`,
     ...(report.complete ? [] : ['- **일부만 탐색함** (시간 제한 또는 --only)']),
     '',
   ];

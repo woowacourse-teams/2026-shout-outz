@@ -5,12 +5,14 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import { buildApp, serveApp } from './app-server.ts';
 import { crawl } from './crawl.ts';
+import { createLiveSite } from './live-site.ts';
 import { findResolved, groupFindings, toMarkdown, type Report } from './report.ts';
 import { readRoutePatterns } from './routes.ts';
 
 const HELP = `사용법: npm run explore -- [옵션]
 
   --only <경로>        이 경로로 시작하는 화면만 탐색 (예: --only /community)
+  --url <주소>         로컬 대신 배포된 사이트를 비로그인으로 탐색. 쓰기 요청은 보내지 않는다
   --time-limit <분>    최대 실행 시간 (기본 60)
   --workers <수>       동시에 띄울 브라우저 탭 수 (기본 4)
   --out <폴더>         보고서를 쌓을 폴더 (기본 explore-reports)
@@ -23,6 +25,7 @@ const REPORT_DIR_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}$/;
 const { values } = parseArgs({
   options: {
     only: { type: 'string' },
+    url: { type: 'string' },
     'time-limit': { type: 'string', default: '60' },
     workers: { type: 'string', default: '4' },
     out: { type: 'string', default: 'explore-reports' },
@@ -62,21 +65,24 @@ async function main() {
   const timeLimit = toPositive('time-limit', values['time-limit']);
   const workers = Math.ceil(toPositive('workers', values.workers));
   const root = path.resolve(import.meta.dirname, '..');
-  const outDir = path.resolve(root, values.out);
+  const outDir = path.resolve(root, values.out, values.url ? new URL(values.url).hostname : '');
   const started = new Date();
   const reportDir = path.join(outDir, started.toISOString().slice(0, 19).replaceAll(':', '-'));
   const previous = readPreviousReport(outDir);
   const routePatterns = readRoutePatterns(path.join(root, 'src/routes'));
 
-  if (!values['skip-build']) {
+  const live = values.url ? createLiveSite(new URL(values.url).origin) : undefined;
+  if (!live && !values['skip-build']) {
     log('앱 빌드 중');
     buildApp(root);
   }
-  const app = await serveApp(root);
+  const app = values.url
+    ? { origin: new URL(values.url).origin, close: () => undefined }
+    : await serveApp(root);
   const browser = await chromium.launch({
     headless: !values.headed,
     // 외부 주소로는 아무 요청도 나가지 않게 막는다.
-    args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost'],
+    args: [`--host-resolver-rules=MAP * ~NOTFOUND${live ? '' : ' , EXCLUDE localhost'}`],
   });
   try {
     mkdirSync(path.join(reportDir, 'screenshots'), { recursive: true });
@@ -89,6 +95,7 @@ async function main() {
       deadline: Date.now() + timeLimit * 60_000,
       screenshotDir: path.join(reportDir, 'screenshots'),
       onProgress: log,
+      ...(live ? { installNetwork: live.install, shouldStop: live.isLimited } : {}),
       ...(values.only ? { only: values.only } : {}),
     });
     if (result.stats.screens === 0) {
@@ -107,6 +114,7 @@ async function main() {
         encoding: 'utf8',
       }).trim(),
       complete,
+      ...(live ? { live: { url: app.origin, ...live.getSummary() } } : {}),
       stats: { ...result.stats, seconds: Math.round((+finished - +started) / 1000) },
       routes: {
         visited: result.visitedRoutes,

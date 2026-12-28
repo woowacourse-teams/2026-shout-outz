@@ -112,7 +112,11 @@ export function inspectScreen() {
   const text = (main?.textContent ?? '').trim();
   return {
     blank: text.length === 0,
-    errorText: /[^\n]*(?:불러오지 못했|문제가 발생했)[^\n]*/.exec(visible)?.[0].trim(),
+    errorText: visible
+      .split('\n')
+      .map((line) => line.trim())
+      // 글 본문의 '문제가 발생했습니다'까지 잡지 않도록 짧은 안내 문구만 본다.
+      .find((line) => line.length <= 40 && /불러오지 못했|문제가 발생했/.test(line)),
     loading: /불러오는 중|확인하는 중/.test(visible),
   };
 }

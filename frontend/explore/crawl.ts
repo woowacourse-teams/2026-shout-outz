@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { Browser, ElementHandle, Page } from 'playwright';
+import type { Browser, BrowserContext, ElementHandle, Page } from 'playwright';
 import { collectElements, inspectScreen, installHooks, waitForQuietDom } from './page-script.ts';
 import { pickCauses, toApiProblem, type Observation, type Occurrence } from './report.ts';
 import { matchRoutePattern } from './routes.ts';
@@ -97,6 +97,10 @@ export interface CrawlOptions {
   deadline: number;
   screenshotDir: string;
   onProgress: (message: string) => void;
+  /** 운영 사이트를 볼 때 요청을 대신 처리한다. 있으면 로그인이 필요 없는 역할만 탐색한다. */
+  installNetwork?: (context: BrowserContext) => Promise<unknown>;
+  /** true가 되면 진행 중이던 동작의 결과를 버리고 끝낸다. */
+  shouldStop?: () => boolean;
 }
 
 export async function crawl(options: CrawlOptions) {
@@ -173,7 +177,12 @@ export async function crawl(options: CrawlOptions) {
   }
 
   async function openSession(persona: Persona) {
-    const context = await browser.newContext({ locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    const context = await browser.newContext({
+      locale: 'ko-KR',
+      timezoneId: 'Asia/Seoul',
+      serviceWorkers: options.installNetwork ? 'block' : 'allow',
+    });
+    await options.installNetwork?.(context);
     context.setDefaultTimeout(STEP_TIMEOUT);
     const session: Session = {
       page: await context.newPage(),
@@ -184,12 +193,19 @@ export async function crawl(options: CrawlOptions) {
     const { page, observations, pendingRequests } = session;
     await page.exposeFunction(
       '__exploreCaptured',
-      (error: { name: string; message: string; stack: string }) =>
+      (error: { name: string; message: string; stack: string }) => {
+        // 운영에서는 쓰기 요청을 일부러 막으므로 그 실패는 앱 문제가 아니다.
+        if (
+          options.installNetwork &&
+          /^Request failed due to a network error: (?!GET)/.test(error.message)
+        )
+          return;
         observations.push({
           kind: 'captured-error',
           message: `${error.name}: ${error.message}`,
           stack: error.stack,
-        }),
+        });
+      },
     );
     await page.addInitScript(installHooks, persona.hooks);
     context.on('page', (popup) => void popup.close().catch(() => undefined));
@@ -264,6 +280,7 @@ export async function crawl(options: CrawlOptions) {
   }
 
   async function record(page: Page, task: Task, extraSteps: string[], found: Observation[]) {
+    if (options.shouldStop?.()) return;
     const pathname = readPathname(page);
     for (const observation of found) {
       const shotKey = `${observation.kind} ${observation.message}`;
@@ -434,7 +451,8 @@ export async function crawl(options: CrawlOptions) {
     }
   }
 
-  for (const persona of PERSONAS) {
+  const personas = options.installNetwork ? PERSONAS.filter(({ hooks }) => hooks.guest) : PERSONAS;
+  for (const persona of personas) {
     // `--only /community/1102`처럼 상세 주소를 받으면 거기서 바로 시작한다.
     if (options.only) enqueueUrl(persona, new URL(options.only, origin));
     for (const pattern of routePatterns) {
@@ -445,7 +463,7 @@ export async function crawl(options: CrawlOptions) {
   let active = 0;
   let failures = 0;
   const work = async () => {
-    while (Date.now() < deadline && (queue.length > 0 || active > 0)) {
+    while (!options.shouldStop?.() && Date.now() < deadline && (queue.length > 0 || active > 0)) {
       const task = queue.shift();
       if (!task) {
         await new Promise((resolve) => setTimeout(resolve, 50));
