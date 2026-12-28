@@ -37,6 +37,7 @@ export function createLiveSite(origin: string, config: ExploreConfig) {
   const blocked = new Map<string, number>();
   const cookies = new Map<string, string>();
   let requests = 0;
+  let files = 0;
   let limited = false;
   let nextSlot = 0;
 
@@ -49,6 +50,7 @@ export function createLiveSite(origin: string, config: ExploreConfig) {
       throw new Error('운영 요청 한도를 넘음');
     }
     if (counted) requests += 1;
+    else files += 1;
     const wait = Math.max(0, nextSlot - Date.now());
     nextSlot = Date.now() + wait + REQUEST_INTERVAL;
     await new Promise((resolve) => setTimeout(resolve, wait));
@@ -113,6 +115,7 @@ export function createLiveSite(origin: string, config: ExploreConfig) {
     isLimited: () => limited,
     getSummary: () => ({
       requests,
+      files,
       blocked: Object.fromEntries([...blocked].sort((a, b) => b[1] - a[1])),
     }),
   };

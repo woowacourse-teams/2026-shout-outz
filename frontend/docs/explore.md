@@ -72,6 +72,8 @@ PATH=/home/<사용자>/.nvm/versions/node/v24.20.0/bin:/usr/bin:/bin
 
 리눅스에서는 처음 한 번 `npx playwright install-deps chromium`으로 브라우저가 쓰는 시스템 라이브러리를 설치한다.
 
+시간이나 요청 한도 때문에 멈추면 실행 로그와 `report.md` 맨 위에 이유와 남은 동작 수가 나온다. `report.json`에서는 `stopReason`이다.
+
 ## 배포된 사이트 탐색하기
 
 ```bash

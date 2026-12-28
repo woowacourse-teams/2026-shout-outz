@@ -59,8 +59,10 @@ export interface Report {
   startedAt: string;
   finishedAt: string;
   commit: string;
+  /** 다 보지 못하고 멈춘 이유. 끝까지 봤으면 없다. */
+  stopReason?: string;
   /** 탐색한 운영 주소와 보낸 요청 수, 막은 요청. 로컬 탐색에는 없다. */
-  live?: { url: string; requests: number; blocked: Record<string, number> };
+  live?: { url: string; requests: number; files: number; blocked: Record<string, number> };
   /** false면 시간 제한이나 --only 때문에 일부만 봤다는 뜻이다. */
   complete: boolean;
   stats: Record<string, number>;
@@ -179,9 +181,13 @@ export function toMarkdown(report: Report) {
     `- 문제 ${findings.length}건 (새로 나온 것 ${newCount}건, 사라진 것 ${resolved.length}건)`,
     `- 화면 ${stats.screens}개, 동작 ${stats.actions}번, ${Math.round((stats.seconds ?? 0) / 60)}분`,
     report.live
-      ? `- 대상 ${report.live.url} (요청 ${report.live.requests}번)`
+      ? `- 대상 ${report.live.url} (페이지·API 요청 ${report.live.requests}번, 이미지·JS 등 파일 ${report.live.files}개)`
       : `- 커밋 ${report.commit}`,
-    ...(report.complete ? [] : ['- **일부만 탐색함** (시간 제한 또는 --only)']),
+    ...(report.complete
+      ? []
+      : [
+          `- ⚠️ **일부만 탐색함**: ${report.stopReason ?? '--only로 범위를 좁힘'} (남은 동작 ${stats.remaining}개)`,
+        ]),
     '',
   ];
   for (const finding of findings) {

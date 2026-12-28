@@ -117,7 +117,12 @@ async function main() {
     }
 
     const finished = new Date();
-    const complete = !values.only && result.stats.remaining === 0;
+    const stopReason = live?.isLimited()
+      ? `요청 한도 ${settings.live.requestLimit}번에 도달. --request-limit을 늘리세요`
+      : result.stats.remaining > 0
+        ? `시간 제한 ${timeLimit}분에 도달. --time-limit을 늘리세요`
+        : undefined;
+    const complete = !values.only && !stopReason;
     const findings = groupFindings(result.occurrences, previous, started.toISOString());
     const report: Report = {
       schemaVersion: 1,
@@ -128,6 +133,7 @@ async function main() {
         encoding: 'utf8',
       }).trim(),
       complete,
+      ...(stopReason ? { stopReason } : {}),
       ...(live ? { live: { url: app.origin, ...live.getSummary() } } : {}),
       stats: { ...result.stats, seconds: Math.round((+finished - +started) / 1000) },
       routes: {
@@ -149,6 +155,7 @@ async function main() {
       `화면 ${report.stats.screens}개, 동작 ${report.stats.actions}번, ${report.stats.seconds}초`,
     );
     log(`문제 ${findings.length}건 (새로 나온 것 ${newCount}건)`);
+    if (stopReason) log(`⚠️ 일부만 탐색함: ${stopReason} (남은 동작 ${report.stats.remaining}개)`);
     log(`보고서: ${path.join(reportDir, 'report.md')}`);
   } finally {
     await browser.close();

@@ -4,7 +4,8 @@ import type { ExploreConfig } from './config.ts';
 export default {
   apiPrefix: '/api/',
   loginPaths: ['/oauth2/'],
-  errorTexts: ['불러오지 못했습니다', '불러오지 못했어요'],
+  // JS 에러와 API 실패로 충분히 잡히고, 문구로 찾으면 글 본문을 에러로 착각할 수 있어 비워 둔다.
+  errorTexts: [],
   loadingTexts: ['불러오는 중', '확인하는 중'],
   ignoreSelector: '.TanStackRouterDevtools',
 
