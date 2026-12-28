@@ -52,7 +52,7 @@ export function buildApp(root: string) {
  * 빌드 결과를 메모리에 올려 서빙한다. 탐색 중에 dist가 바뀌어도 영향이 없다.
  * webpack-dev-server는 목에 없는 API에도 index.html을 200으로 주지만, 여기서는 501을 줘서 빠진 목을 드러낸다.
  */
-export async function serveApp(root: string) {
+export async function serveApp(root: string, apiPrefix: string) {
   const dist = path.join(root, 'dist');
   const files = new Map<string, Buffer>();
   for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true })) {
@@ -64,7 +64,7 @@ export async function serveApp(root: string) {
 
   const server = createServer((request, response) => {
     const { pathname } = new URL(request.url ?? '/', 'http://localhost');
-    if (pathname.startsWith('/api/')) {
+    if (pathname.startsWith(apiPrefix)) {
       response.writeHead(501, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify({ message: 'MSW 핸들러가 없는 API' }));
       return;

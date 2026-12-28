@@ -81,8 +81,26 @@ npm run explore -- --url https://shout-ou.tz --time-limit 40
 MSW 대신 실제 서버 데이터로 비로그인 화면을 탐색한다. 보고서는 `explore-reports/<호스트>/`에 따로 쌓인다.
 
 - GET만 보낸다. 버그 제보 등록 같은 쓰기 요청, 로그인, PostHog, Sentry는 브라우저에서 나가기 전에 막는다. 막은 요청은 `report.json`의 `live.blocked`에 남는다.
-- 같은 주소는 한 번만 요청하고, 5,000번을 넘으면 탐색을 멈춘다.
+- 같은 주소는 한 번만 요청한다. 페이지와 API 요청이 10,000번을 넘으면 탐색을 멈추며, `--request-limit`으로 바꿀 수 있다.
 - **서버에 기록이 조금 남는다.** 매거진 상세는 조회만 해도 조회수가 오르고, 검색은 검색어가 기록된다.
+
+## 서비스별 설정
+
+우리 서비스에만 맞는 값은 `explore/explore.config.ts`에 모았다. 각 값의 뜻은 `explore/config.ts`의 `ExploreConfig` 타입에 있다.
+
+배포된 사이트에서는 GET만 보내는 것이 기본이고, 예외만 `live`에 적는다.
+
+```ts
+live: {
+  requestLimit: 10_000,
+  allow: ['POST /api/search'], // POST지만 조회만 하는 요청
+  block: ['GET /api/v1/magazines/*'], // GET이지만 조회수가 오르는 요청
+},
+```
+
+`allow`에 적은 요청은 실제로 서버에 간다. 저장하는 요청은 적지 않는다.
+
+`errorTexts`는 비워도 된다. JS 에러와 API 실패는 문구 없이도 찾는다.
 
 ## 찾지 못하는 것
 

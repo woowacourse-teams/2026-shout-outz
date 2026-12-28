@@ -1,5 +1,6 @@
 import path from 'node:path';
 import type { Browser, BrowserContext, ElementHandle, Page } from 'playwright';
+import { covers, type ExploreConfig, type Persona } from './config.ts';
 import { collectElements, inspectScreen, installHooks, waitForQuietDom } from './page-script.ts';
 import { pickCauses, toApiProblem, type Observation, type Occurrence } from './report.ts';
 import { matchRoutePattern } from './routes.ts';
@@ -39,37 +40,6 @@ const FILL_VALUES: Record<string, string> = {
   date: '2026-01-01',
 };
 
-interface Persona {
-  name: string;
-  hooks: { guest: boolean; admin: boolean; seen: boolean };
-  /** 시작 주소이면서, 이 역할이 돌아다닐 범위 */
-  covers: (pathname: string) => boolean;
-}
-
-// 같은 화면을 역할마다 반복하지 않도록 관리자와 첫 방문자는 필요한 곳만 본다.
-const PERSONAS: Persona[] = [
-  {
-    name: '로그인 사용자',
-    hooks: { guest: false, admin: false, seen: true },
-    covers: () => true,
-  },
-  {
-    name: '비로그인 사용자',
-    hooks: { guest: true, admin: false, seen: true },
-    covers: (pathname) => !pathname.startsWith('/admin'),
-  },
-  {
-    name: '관리자',
-    hooks: { guest: false, admin: true, seen: true },
-    covers: (pathname) => pathname.startsWith('/admin'),
-  },
-  {
-    name: '첫 방문자',
-    hooks: { guest: true, admin: false, seen: false },
-    covers: (pathname) => pathname === '/',
-  },
-];
-
 interface Task {
   persona: Persona;
   /** 처음 여는 주소. 경로와 쿼리만 적는다. */
@@ -91,6 +61,7 @@ interface Session {
 export interface CrawlOptions {
   browser: Browser;
   origin: string;
+  config: ExploreConfig;
   routePatterns: string[];
   only?: string;
   workers: number;
@@ -104,7 +75,7 @@ export interface CrawlOptions {
 }
 
 export async function crawl(options: CrawlOptions) {
-  const { browser, origin, routePatterns, deadline } = options;
+  const { browser, origin, config, routePatterns, deadline } = options;
   const queue: Task[] = [];
   const visitedKeys = new Set<string>();
   const queuedUrls = new Set<string>();
@@ -127,7 +98,7 @@ export async function crawl(options: CrawlOptions) {
   function enqueueUrl(persona: Persona, url: URL) {
     const target = url.pathname + url.search;
     const id = `${persona.name} ${target}`;
-    if (queuedUrls.has(id) || !persona.covers(url.pathname)) return;
+    if (queuedUrls.has(id) || !covers(persona, url.pathname)) return;
     if (options.only && !url.pathname.startsWith(options.only)) return;
     const pattern = toPattern(url.pathname);
     const pathId = `${persona.name} path ${url.pathname}`;
@@ -144,7 +115,7 @@ export async function crawl(options: CrawlOptions) {
   /** 처음 보는 화면이면 등록하고 그 화면의 동작을 큐에 넣는다. */
   function registerScreen(task: Task, pathname: string, elements: ScreenElement[]) {
     const { persona, url, steps } = task;
-    if (!persona.covers(pathname)) return;
+    if (!covers(persona, pathname)) return;
     if (options.only && !pathname.startsWith(options.only)) return;
     const key = toScreenKey(persona.name, pathname, elements);
     if (visitedKeys.has(key)) return;
@@ -207,7 +178,7 @@ export async function crawl(options: CrawlOptions) {
         });
       },
     );
-    await page.addInitScript(installHooks, persona.hooks);
+    await page.addInitScript(installHooks, persona);
     context.on('page', (popup) => void popup.close().catch(() => undefined));
     page.on('dialog', (dialog) => void dialog.accept().catch(() => undefined));
     page.on('pageerror', (error) =>
@@ -229,7 +200,7 @@ export async function crawl(options: CrawlOptions) {
     page.on('response', (response) => {
       const url = new URL(response.url());
       const status = response.status();
-      if (!url.pathname.startsWith('/api/') || status < 400) return;
+      if (!url.pathname.startsWith(config.apiPrefix) || status < 400) return;
       observations.push(toApiProblem(response.request().method(), url.pathname, status));
     });
     return { session, close: () => context.close() };
@@ -241,7 +212,7 @@ export async function crawl(options: CrawlOptions) {
     for (;;) {
       try {
         await page.evaluate(waitForQuietDom, { quietMs: 120, maxMs: 2_000 });
-        const { loading } = await page.evaluate(inspectScreen);
+        const { loading } = await page.evaluate(inspectScreen, config);
         if ((!loading && pendingRequests.size === 0) || Date.now() > until) return;
       } catch (error) {
         // GitHub 로그인처럼 문서가 통째로 바뀌는 이동 중이면 새 문서에서 다시 기다린다.
@@ -254,10 +225,11 @@ export async function crawl(options: CrawlOptions) {
 
   const readPathname = (page: Page) => new URL(page.url()).pathname;
   const isOutside = (page: Page) =>
-    !page.url().startsWith(origin) || readPathname(page).startsWith('/oauth2/');
+    !page.url().startsWith(origin) ||
+    config.loginPaths.some((prefix) => readPathname(page).startsWith(prefix));
 
   async function findBrokenScreen(page: Page) {
-    const screen = await page.evaluate(inspectScreen);
+    const screen = await page.evaluate(inspectScreen, config);
     const found: Observation[] = [];
     if (screen.blank) found.push({ kind: 'blank-screen', message: '화면에 아무것도 없음' });
     if (screen.errorText) found.push({ kind: 'error-screen', message: screen.errorText });
@@ -315,7 +287,7 @@ export async function crawl(options: CrawlOptions) {
 
   async function perform(session: Session, action: Action) {
     const { page } = session;
-    const elements = await page.evaluate(collectElements);
+    const elements = await page.evaluate(collectElements, config.ignoreSelector);
     if (action.type === 'fill') {
       for (const [index, element] of elements.entries()) {
         if (element.kind !== 'input' || element.state !== 'empty') continue;
@@ -357,13 +329,13 @@ export async function crawl(options: CrawlOptions) {
     const { page } = session;
     let behavior = classifyRepeat(states, LIMITS.repeatClicks);
     while (!behavior) {
-      const before = await page.evaluate(collectElements);
+      const before = await page.evaluate(collectElements, config.ignoreSelector);
       const handle = await getElement(page, index);
       if (!handle) return;
       await handle.click({ timeout: 3_000 });
       await settle(session);
       await flush(session, task, [`${action.display} (${states.length}번 연속)`]);
-      const after = await page.evaluate(collectElements);
+      const after = await page.evaluate(collectElements, config.ignoreSelector);
       if (before.length !== after.length) return;
       states.push(`${after[index]!.name}|${after[index]!.state}`);
       behavior = classifyRepeat(states, LIMITS.repeatClicks);
@@ -373,7 +345,7 @@ export async function crawl(options: CrawlOptions) {
     repeatButtons.set(`${pathPattern} ${button}`, { path: pathPattern, button, behavior });
     if (behavior === 'one-way') return;
     // 앞 요청이 끝나기 전에 다시 눌렀을 때 나는 문제를 본다.
-    await page.evaluate(collectElements);
+    await page.evaluate(collectElements, config.ignoreSelector);
     await (await getElement(page, index))?.dblclick({ timeout: 3_000 });
     await settle(session);
     await flush(session, task, [`${action.display} 뒤 빠르게 두 번 더 누르기`]);
@@ -390,7 +362,11 @@ export async function crawl(options: CrawlOptions) {
       visitedRoutes.add(toPattern(new URL(url, origin).pathname));
       await flush(session, task, []);
       if (isOutside(page)) return;
-      registerScreen(task, readPathname(page), await page.evaluate(collectElements));
+      registerScreen(
+        task,
+        readPathname(page),
+        await page.evaluate(collectElements, config.ignoreSelector),
+      );
       return;
     }
     for (const step of steps) {
@@ -412,7 +388,7 @@ export async function crawl(options: CrawlOptions) {
     await flush(session, task, actionSteps);
     if (isOutside(page)) return;
 
-    const after = await page.evaluate(collectElements);
+    const after = await page.evaluate(collectElements, config.ignoreSelector);
     const pathAfter = readPathname(page);
     if (pathAfter === pathBefore && performed.index >= 0) {
       const change = getSelfChange(performed.elements, after, performed.index);
@@ -451,7 +427,9 @@ export async function crawl(options: CrawlOptions) {
     }
   }
 
-  const personas = options.installNetwork ? PERSONAS.filter(({ hooks }) => hooks.guest) : PERSONAS;
+  const personas = options.installNetwork
+    ? config.personas.filter(({ live }) => live)
+    : config.personas;
   for (const persona of personas) {
     // `--only /community/1102`처럼 상세 주소를 받으면 거기서 바로 시작한다.
     if (options.only) enqueueUrl(persona, new URL(options.only, origin));

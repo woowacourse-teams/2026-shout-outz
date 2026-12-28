@@ -1,4 +1,5 @@
 // 이 파일의 함수는 브라우저 안에서 실행된다. page.evaluate가 함수 본문만 넘기므로 바깥 값을 참조할 수 없다.
+import type { ExploreConfig, Persona } from './config.ts';
 import type { ScreenElement } from './screen.ts';
 
 declare global {
@@ -9,7 +10,7 @@ declare global {
 }
 
 /** 지금 실제로 누를 수 있는 요소만 모은다. 모달 뒤에 가려진 버튼은 빠진다. */
-export function collectElements(): ScreenElement[] {
+export function collectElements(ignoreSelector?: string): ScreenElement[] {
   const selector = [
     'button',
     'a[href]',
@@ -27,7 +28,7 @@ export function collectElements(): ScreenElement[] {
   const result: ScreenElement[] = [];
 
   for (const element of document.querySelectorAll<HTMLElement>(selector)) {
-    if (element.closest('.TanStackRouterDevtools')) continue;
+    if (ignoreSelector && element.closest(ignoreSelector)) continue;
     if (element.matches(':disabled, [aria-disabled="true"], [type="hidden"], [type="file"]')) {
       continue;
     }
@@ -105,9 +106,15 @@ export function waitForQuietDom({ quietMs, maxMs }: { quietMs: number; maxMs: nu
 }
 
 /** 화면이 깨졌는지 글자로 확인한다. */
-export function inspectScreen() {
+export function inspectScreen({
+  errorTexts,
+  loadingTexts,
+  ignoreSelector,
+}: Pick<ExploreConfig, 'errorTexts' | 'loadingTexts' | 'ignoreSelector'>) {
   const main = document.body?.cloneNode(true) as HTMLElement | undefined;
-  main?.querySelectorAll('.TanStackRouterDevtools, script, style').forEach((node) => node.remove());
+  main
+    ?.querySelectorAll(['script', 'style', ignoreSelector].filter(Boolean).join(','))
+    .forEach((node) => node.remove());
   const visible = document.body?.innerText ?? '';
   const text = (main?.textContent ?? '').trim();
   return {
@@ -115,9 +122,9 @@ export function inspectScreen() {
     errorText: visible
       .split('\n')
       .map((line) => line.trim())
-      // 글 본문의 '문제가 발생했습니다'까지 잡지 않도록 짧은 안내 문구만 본다.
-      .find((line) => line.length <= 40 && /불러오지 못했|문제가 발생했/.test(line)),
-    loading: /불러오는 중|확인하는 중/.test(visible),
+      // 글 본문에 같은 말이 나올 수 있어 짧은 안내 문구만 본다.
+      .find((line) => line.length <= 40 && errorTexts.some((text) => line.includes(text))),
+    loading: loadingTexts.some((text) => visible.includes(text)),
   };
 }
 
@@ -125,18 +132,22 @@ export function inspectScreen() {
  * 앱 코드보다 먼저 실행된다. React와 React Query의 에러는 콘솔이 아니라 Sentry.captureException으로만
  * 가므로(ssg/client.tsx), 그 함수를 감싸 에러를 탐색기로 넘긴다. DSN이 비어 있어 Sentry로는 전송되지 않는다.
  */
-export function installHooks({ guest, admin, seen }: Record<'guest' | 'admin' | 'seen', boolean>) {
-  if (seen) localStorage.setItem('shoutoutz:about-guide-seen', 'true');
-  if (guest) sessionStorage.setItem('shoutoutz:mock-logged-out', 'true');
-  if (admin) {
-    // 목 세션은 role이 USER라, 관리자 화면을 보려고 응답의 role만 바꾼다.
+export function installHooks(persona: Persona) {
+  for (const [key, value] of Object.entries(persona.localStorage ?? {})) {
+    localStorage.setItem(key, value);
+  }
+  for (const [key, value] of Object.entries(persona.sessionStorage ?? {})) {
+    sessionStorage.setItem(key, value);
+  }
+  const patch = persona.patchResponse;
+  if (patch) {
     const originalFetch = window.fetch;
     window.fetch = async (...args) => {
       const response = await originalFetch(...args);
       const url = args[0] instanceof Request ? args[0].url : String(args[0]);
-      if (!url.endsWith('/api/v1/auth/session')) return response;
+      if (new URL(url, location.href).pathname !== patch.path) return response;
       const body = await response.json();
-      return Response.json({ ...body, data: { ...body.data, role: 'ADMIN' } });
+      return Response.json({ ...body, data: { ...body.data, ...patch.data } });
     };
   }
 
