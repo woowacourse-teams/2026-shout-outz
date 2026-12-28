@@ -3,6 +3,7 @@ dist/
 .build/
 .tanstack/
 coverage/
+explore-reports/
 *.log
 .env
 .env.*

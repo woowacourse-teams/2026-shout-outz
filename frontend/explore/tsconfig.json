@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // node가 .ts를 그대로 실행하므로 import에 확장자를 적는다.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node", "jest"]
+  },
+  "include": ["./**/*.ts"],
+  "exclude": []
+}

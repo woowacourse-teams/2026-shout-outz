@@ -20,5 +20,7 @@
     "paths": {
       "@/*": ["./src/*"]
     }
-  }
+  },
+  // explore는 node로 직접 실행해 import 규칙이 달라 explore/tsconfig.json으로 검사한다.
+  "exclude": ["node_modules", "dist", ".build", "explore"]
 }
