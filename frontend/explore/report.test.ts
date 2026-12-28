@@ -37,10 +37,22 @@ it('API 실패로 HTTPError와 오류 화면이 함께 나오면 API 문제만 �
   expect(
     pickCauses([
       api,
-      { kind: 'captured-error', message: 'HTTPError: Request failed' },
+      {
+        kind: 'captured-error',
+        message:
+          'HTTPError: Request failed with status code 500 Internal Server Error: GET http://localhost:5000/api/v1/news',
+      },
       { kind: 'error-screen', message: '화면을 불러오지 못했습니다.' },
     ]),
   ).toEqual([api]);
+});
+
+it('재시도 뒤에 HTTPError만 늦게 잡혀도 API 문제로 적는다', () => {
+  const message =
+    'HTTPError: Request failed with status code 404 Not Found: GET http://localhost:5000/api/v1/news/3';
+  expect(pickCauses([{ kind: 'captured-error', message, stack: 'at ky' }])).toEqual([
+    { kind: 'client-error', message: 'GET /api/v1/news/3 → 404' },
+  ]);
 });
 
 it('원인을 모르는 오류 화면은 그대로 남긴다', () => {

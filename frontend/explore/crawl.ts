@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { Browser, ElementHandle, Page } from 'playwright';
 import { collectElements, inspectScreen, installHooks, waitForQuietDom } from './page-script.ts';
-import { pickCauses, type Observation, type Occurrence } from './report.ts';
+import { pickCauses, toApiProblem, type Observation, type Occurrence } from './report.ts';
 import { matchRoutePattern } from './routes.ts';
 import {
   classifyRepeat,
@@ -214,13 +214,7 @@ export async function crawl(options: CrawlOptions) {
       const url = new URL(response.url());
       const status = response.status();
       if (!url.pathname.startsWith('/api/') || status < 400) return;
-      const kind =
-        // 501은 app-server.ts가 준다. MSW에 핸들러가 없어 서버까지 온 요청이다.
-        status === 501 ? 'unmocked-api' : status >= 500 ? 'server-error' : 'client-error';
-      observations.push({
-        kind,
-        message: `${response.request().method()} ${url.pathname} → ${status}`,
-      });
+      observations.push(toApiProblem(response.request().method(), url.pathname, status));
     });
     return { session, close: () => context.close() };
   }
@@ -375,6 +369,8 @@ export async function crawl(options: CrawlOptions) {
     await page.goto(origin + url);
     await settle(session);
     if (!action) {
+      // `/feeds` → `/community`처럼 다른 주소로 넘겨주는 라우트도 가 본 것으로 센다.
+      visitedRoutes.add(toPattern(new URL(url, origin).pathname));
       await flush(session, task, []);
       if (isOutside(page)) return;
       registerScreen(task, readPathname(page), await page.evaluate(collectElements));

@@ -94,24 +94,31 @@ export function toFindingId({ kind, message, stack, pathPattern }: Occurrence) {
 }
 
 /**
- * 한 동작에서 같은 원인이 여러 문제로 잡히면 원인만 남긴다.
- * API가 실패하면 HTTPError가 잡히고 오류 화면까지 뜨므로 셋 중 API만 남긴다.
+ * 앱이 Sentry로 보낸 HTTPError를 API 문제로 바꾼다. React Query가 재시도한 뒤에야 에러를 보내
+ * 응답과 다른 동작에서 잡히기도 하므로, 응답을 직접 봤을 때와 같은 메시지로 맞춰 하나로 묶이게 한다.
  */
+function toApiObservation(observation: Observation): Observation {
+  const match = /^HTTPError: .*status code (\d+).*?: (\w+) (\S+)/.exec(observation.message);
+  if (observation.kind !== 'captured-error' || !match) return observation;
+  const [, status, method, url] = match;
+  return toApiProblem(method!, new URL(url!).pathname, Number(status));
+}
+
+export function toApiProblem(method: string, pathname: string, status: number): Observation {
+  // 501은 app-server.ts가 준다. MSW에 핸들러가 없어 서버까지 온 요청이다.
+  const kind = status === 501 ? 'unmocked-api' : status >= 500 ? 'server-error' : 'client-error';
+  return { kind, message: `${method} ${pathname} → ${status}` };
+}
+
+/** 한 동작에서 에러와 그 때문에 깨진 화면이 함께 잡히면 원인인 에러만 남긴다. */
 export function pickCauses(observations: Observation[]) {
-  const isApi = ({ kind }: Observation) =>
-    kind === 'server-error' || kind === 'client-error' || kind === 'unmocked-api';
-  const hasApi = observations.some(isApi);
-  const withoutHttp = observations.filter(
-    ({ kind, message }) => !(hasApi && kind === 'captured-error' && /HTTPError/.test(message)),
+  const symptoms: FindingKind[] = ['error-screen', 'blank-screen', 'stuck-loading'];
+  const unique = new Map(
+    observations.map(toApiObservation).map((item) => [`${item.kind} ${item.message}`, item]),
   );
-  const hasCause = withoutHttp.some(
-    (item) => isApi(item) || item.kind === 'uncaught-error' || item.kind === 'captured-error',
-  );
-  return withoutHttp.filter(({ kind }) => {
-    const isSymptom =
-      kind === 'error-screen' || kind === 'blank-screen' || kind === 'stuck-loading';
-    return !(hasCause && isSymptom);
-  });
+  const items = [...unique.values()];
+  const hasCause = items.some(({ kind }) => !symptoms.includes(kind) && kind !== 'console-error');
+  return items.filter(({ kind }) => !(hasCause && symptoms.includes(kind)));
 }
 
 export function groupFindings(
