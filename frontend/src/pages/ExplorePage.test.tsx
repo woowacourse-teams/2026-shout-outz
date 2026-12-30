@@ -789,31 +789,23 @@ describe('ExplorePage 채용공고 탭', () => {
     ).toBeVisible();
   });
 
-  it('마감 임박순을 고르면 sort=DEADLINE으로 다시 불러와 마감이 가까운 공고부터 보여 준다', async () => {
-    const user = userEvent.setup();
+  // 서버에 마감 임박순(sort=DEADLINE)이 없어 400이 나므로, 서버가 열기 전까지 버튼을 숨긴다.
+  it('서버에 없는 마감 임박순은 고를 수 없고, 예전 주소로 들어와도 sort 없이 최신 등록순으로 불러온다', async () => {
     const sorts: (string | null)[] = [];
     server.events.on('request:start', ({ request }) => {
       const url = new URL(request.url);
       if (url.pathname === '/api/v1/job-postings') sorts.push(url.searchParams.get('sort'));
     });
-    renderRoute('/?tab=job');
+    renderRoute('/?tab=job&sort=DEADLINE');
 
     const sort = await screen.findByRole('group', { name: '정렬' });
     expect(within(sort).getByRole('button', { name: '최신 등록순' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    await user.click(within(sort).getByRole('button', { name: '마감 임박순' }));
-
-    await waitFor(() =>
-      expect(within(sort).getByRole('button', { name: '마감 임박순' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      ),
-    );
-    const cards = await screen.findByRole('list', { name: '공고' });
-    await waitFor(() => expect(within(cards).getAllByRole('link')[0]).toHaveTextContent('D-day'));
-    expect(sorts).toEqual([null, 'DEADLINE']);
+    expect(within(sort).queryByRole('button', { name: '마감 임박순' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: '공고' })).toBeVisible();
+    expect(sorts).toEqual([null]);
     server.events.removeAllListeners();
   });
 
