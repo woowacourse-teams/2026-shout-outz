@@ -10,8 +10,11 @@ export interface ExploreSearch {
   q?: string;
   /** 프로젝트 탭의 기술 주제 */
   topic?: string;
-  /** 정렬. 비어 있으면 최신 등록순. 프로젝트 탭은 좋아요순, 채용공고 탭은 마감 임박순을 고를 수 있다. */
-  sort?: 'POPULAR' | 'DEADLINE';
+  /**
+   * 정렬. 비어 있으면 최신 등록순. 프로젝트 탭은 좋아요순을 고를 수 있다.
+   * 채용공고 탭의 마감 임박순(DEADLINE)은 서버에 아직 없어 받지 않는다. 예전 주소로 들어와도 최신 등록순으로 연다.
+   */
+  sort?: 'POPULAR';
   /** 키워드 탭 검색 결과의 자료 종류. 비어 있으면 전체 */
   kind?: SearchResultKind;
 }
@@ -39,7 +42,6 @@ export const Route = createFileRoute('/')({
       ...(q && { q }),
       ...(topic && { topic }),
       ...(tab === 'project' && search.sort === 'POPULAR' && { sort: 'POPULAR' }),
-      ...(tab === 'job' && search.sort === 'DEADLINE' && { sort: 'DEADLINE' }),
       // 자료 종류는 키워드 탭의 검색 결과에서만 쓴다.
       ...(!tab && q && isMaterialKind(search.kind) && { kind: search.kind }),
     };
@@ -82,11 +84,12 @@ function ExploreRoute() {
         })
       }
       sort={search.sort === 'POPULAR' ? 'POPULAR' : 'LATEST'}
-      jobSort={search.sort === 'DEADLINE' ? 'DEADLINE' : 'LATEST'}
+      jobSort="LATEST"
       // 정렬은 목록만 바꾸므로 스크롤 위치를 그대로 둔다. 최신 등록순은 기본값이라 주소에서 뺀다.
+      // 주소에 남기는 정렬은 프로젝트 탭의 좋아요순뿐이다(마감 임박순은 서버에 없어 받지 않는다).
       onSortChange={(sort) =>
         void navigate({
-          search: (prev) => ({ ...prev, sort: sort === 'LATEST' ? undefined : sort }),
+          search: (prev) => ({ ...prev, sort: sort === 'POPULAR' ? sort : undefined }),
           resetScroll: false,
         })
       }

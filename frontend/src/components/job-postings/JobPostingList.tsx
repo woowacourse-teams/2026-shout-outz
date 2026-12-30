@@ -8,9 +8,9 @@ import { analytics } from '@/utils/analytics';
 import { cn } from '@/utils/cn';
 import { getApiErrorMessage } from '@/utils/error';
 
-// PROTOTYPE-DIFF: 프로토타입은 마감 임박순이 기본이지만, 서버에 아직 없어 최신 등록순을 기본으로 둔다(routes/index.tsx).
+// PROTOTYPE-DIFF: 프로토타입은 마감 임박순이 기본이지만, 서버에 아직 없어 최신 등록순만 둔다(routes/index.tsx).
+// 서버에 없는 sort=DEADLINE을 보내면 400이 나므로, 서버가 열면 { sort: 'DEADLINE', label: '마감 임박순' }을 앞에 다시 넣는다.
 const SORT_OPTIONS: { sort: JobPostingSort; label: string }[] = [
-  { sort: 'DEADLINE', label: '마감 임박순' },
   { sort: 'LATEST', label: '최신 등록순' },
 ];
 
